@@ -1,0 +1,43 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "concept.png",
+      "upload": "image"
+    }
+  },
+  "2": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "qwen_image_edit_multiview.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "consistent front, side, and back orthographic turnaround views on pure white background",
+      "clip": ["2", 1]
+    }
+  },
+  "4": {
+    "class_type": "MultiAngleTurnaroundSampler",
+    "inputs": {
+      "image": ["1", 0],
+      "model": ["2", 0],
+      "positive": ["3", 0],
+      "seed": 42,
+      "steps": 20,
+      "cfg": 4.5,
+      "views": 4,
+      "elevation_deg": 0.0,
+      "white_background": true
+    }
+  },
+  "5": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "partsmith_multiview",
+      "images": ["4", 0]
+    }
+  }
+}

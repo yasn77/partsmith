@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b52ebafc17260d20b5857ecdf3000744afdcd88b07502b7c3bdc45d60ccd3ff8",
+  "claims": [
+    {
+      "id": "claim_4621552b6f634558beadb080c120ad7e",
+      "statement": "run_modular_3d_pipeline executes optional Stage 1 concept generation, optional Stage 1b multiview, and Stage 2 Image-to-3D via ComfyClient while calling POST /free between stages to clear GPU VRAM.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/comfy/client.py#L19-L222",
+          "version": "repo-lines-v1:sha256:740564c7ce1e0513ad09d989cbd373b1d33690e4584aded9716276bb1b3cd73e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NGY3YTg0MjliNDEzZjM2NGRmMWUzNjc0M2E2Y2MzNTdiNjBhZDkwMDg5ZDIyMWFhZGM4ZGRkMzAwY2Q0OTU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZWE3YzExMTQ3NjRkNmI5NTc1ZjZmNDJjZWMxZDU5MjRiOTY3Yjc2ZTk1ODY5NTllZjA4YmZmMDFlNjFkMDNiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/partsmith/comfy/pipeline.py#L89-L212",
+          "version": "repo-lines-v1:sha256:4782ebf3a166a6899b48b4f3eb650d5144208060bd2a3201d0c769b09ecf3019:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZjhhMTU5MTI1ZWIyYmMyNWYyNTY0YjQzODZiOGU3ODAxNzYwNzE5NTcwYWZmNGU1YjBjNGVhNWEyNjliOGExIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_dae96d0bc6824febb7c90dda7f377ed8",
+      "statement": "ComfyTemplateRegistry loads paired .json and .meta.json workflow templates from templates/comfy/ and validates node parameter bindings and output_node_id on load.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/comfy/registry.py#L33-L147",
+          "version": "repo-lines-v1:sha256:d4823dee6ce08f18987ca6daa2e9b23e924ebfade2382ed6142412eb0f81bfa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NjI2NmZjMzA3ZDQwNWFjMWE5Mjk3YzNhZTVkZmZkM2E1NWE1YzZkM2FiZGUzOTY1MmNmZDU5M2Q5ZTg1YmIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMTFhMTczNTc4YzkyMjk2YmNjOTk2OGNiOTFlMTZhYjViM2ZmZjUwY2NlYTlhZjhkMmFjYjJkNmM5ZDdhMTdhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjOTM2OWJhZTI5M2MzYjBmNmFmMzgxOGMyZDM4ZDE2MDc3OTUyZjdiNmFkNDA0YWQ0NWQxZTM1OTc0NWJiNWM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://templates/comfy/README.md#L1-L86",
+          "version": "repo-lines-v1:sha256:ff447895a4461d3564c14251b95b503878650b1ccf042f1d71add464faff2153:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYTM1YjA4MTQ2MjU1Y2Y4MDlhNzNmZDYyZWE3ZjM4MjRkNmI0MTAxM2EzZjEzODAzNmFhOTU5MDIyMTc3ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OTk1NDFjODkxNjdmMzNjYzJlM2M5YTVlMjg3MTg2YmJiMGZjOThmMmVkYWE5ODRjN2QwNjQ0MmZmYTcwYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T22:22:27.837Z"
+  }
+}

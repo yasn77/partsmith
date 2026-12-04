@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a8e0c6d0352db24ad35543d43ad576793c6c7cd84daff0e5d2a27bce6df98c24",
+  "claims": [
+    {
+      "id": "claim_1b4392257aeb4f5fbb41bf422738d1b2",
+      "statement": "partsmith CLI exposes new, edit, build, check, inspect, models, and templates commands emitting JSON on stdout and diagnostics on stderr, returning exit code 0 on pass, 2 on Gate 1/2 failure or escalation, and 1 on fatal errors.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cli.py#L77-L560",
+          "version": "repo-lines-v1:sha256:a34b02c2d81d5a867cbda16c3b0e1a4a1d8fac69c670fdac58de0fc8fafa6cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOTU5YmQ0OWU3Y2NkYTZiMGMzZDVjYTU0MzE1OGU2OGMyMjQ4ODM5MzZmYTRjNTYzNWJjZmY4YWRlNzViMWY1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0cbe4ced8d134dfda3e60c579756da0f",
+      "statement": "load_config merges built-in defaults, repo configs/default.toml, user config, an explicit --config TOML file, and PARTSMITH_* environment overrides in ascending precedence.",
+      "evidence": [
+        {
+          "resource": "repo://configs/default.toml#L1-L35",
+          "version": "repo-lines-v1:sha256:ddaf25ff7eaaa744e3bfa78e0e9233fd3f1c9d09ea355d540f7710fa8456377c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZGU5ZWNhNzlhYTBkNWQ5ZGI0OTIyYWNjNWU1NWRkNDM0MWI3NjkxNjk4YWY3Y2ZjOGQxYWNhYjlhZDIxMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMzRjMzQ3MTIzOWVlYzllYzc2MDBlZGRjZjVhZWRjMmNmODE4YzYzYzNkNmY2OGU5NGI2YWEwZWQ3NGRiM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/partsmith/config.py#L140-L221",
+          "version": "repo-lines-v1:sha256:88cc63fffdd26ff7176b6c8d2948ae064ca79f96920e15c874efc19a7cb3e6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZDM5NjNhMzA4ZjNlYTA1MTc1MWY0NTU3MzM2MjdhZWFlZmQzNTcxNTM4OGNhYzMzNTI1NjlkNmU5ZWFmNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMjVjMjBjOGJhNTU3ZjIxNjAwNzM4ZTQyNjE2MjVmMDc5M2I0NGM0NWU3YjA0MDVjZjljYmRhMzhkMzFjMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad4de973a7604ba1a8aee32edc98ae8b",
+      "statement": "The default fdm_04mm printer profile configures a 0.4 mm nozzle, 45.0 deg max overhang, 1.2 mm minimum wall thickness, 0.25 mm clearance, and a 256 x 256 x 256 mm build volume.",
+      "evidence": [
+        {
+          "resource": "repo://configs/profiles/fdm_04mm.toml#L1-L12",
+          "version": "repo-lines-v1:sha256:91a8544ee075a602876eba68d555a5085541ffad5bec284d7de4947964dc0fd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZDBiYjU4NjZlZTEyODhiODNmMjVmOTY0MGJiNzJkYTc2NWJkMjBhNGM1OWIzZjkxZjBiOWI1ODE2YTE0MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZjZjMGQzMjYzMTQxOGE2MmU2OWMzMWY1ODQzYTQ3OWI4MjRiYjc2ZjY1YWNmOWViNTg0MjQzYmQ1MDM1MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T22:22:27.837Z"
+  }
+}

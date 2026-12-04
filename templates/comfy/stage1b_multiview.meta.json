@@ -1,0 +1,14 @@
+{
+  "name": "stage1b_multiview",
+  "stage": "multiview",
+  "description": "Optional Stage 1b multi-angle turnaround generator from a single concept or reference image.",
+  "model_loader_node": "CheckpointLoaderSimple",
+  "model_input_field": "ckpt_name",
+  "output_node_id": "5",
+  "output_kind": "image",
+  "parameters": {
+    "image": ["1", "image"],
+    "prompt": ["3", "text"],
+    "seed": ["4", "seed"]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "stage2_trellis2_int8",
+  "stage": "image_to_3d",
+  "description": "Stage 2 TRELLIS.2 Int8 Image-to-3D generation with built-in watertight mesh cleanup chain.",
+  "model_loader_node": "Trellis2ModelLoader",
+  "model_input_field": "model_name",
+  "output_node_id": "9",
+  "output_kind": "mesh",
+  "parameters": {
+    "image": ["1", "image"],
+    "checkpoint": ["2", "model_name"],
+    "seed": ["3", "seed"],
+    "target_faces": ["7", "target_face_count"]
+  }
+}

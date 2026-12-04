@@ -1,0 +1,17 @@
+{
+  "name": "stage1_concept_image",
+  "stage": "concept_image",
+  "description": "Stage 1 text-to-concept image workflow generating an isolated object on a pure white background.",
+  "model_loader_node": "CheckpointLoaderSimple",
+  "model_input_field": "ckpt_name",
+  "output_node_id": "7",
+  "output_kind": "image",
+  "parameters": {
+    "prompt": ["2", "text"],
+    "checkpoint": ["1", "ckpt_name"],
+    "seed": ["5", "seed"],
+    "steps": ["5", "steps"],
+    "width": ["4", "width"],
+    "height": ["4", "height"]
+  }
+}

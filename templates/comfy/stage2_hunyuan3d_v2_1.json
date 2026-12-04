@@ -1,0 +1,121 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "concept.png",
+      "upload": "image"
+    }
+  },
+  "2": {
+    "class_type": "ImageOnlyCheckpointLoader",
+    "inputs": {
+      "ckpt_name": "hunyuan_3d_v2.1.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "CLIPVisionEncode",
+    "inputs": {
+      "clip_vision": ["2", 1],
+      "image": ["1", 0],
+      "crop": "none"
+    }
+  },
+  "4": {
+    "class_type": "Hunyuan3Dv2Conditioning",
+    "inputs": {
+      "clip_vision_output": ["3", 0]
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentHunyuan3Dv2",
+    "inputs": {
+      "resolution": 3072,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 42,
+      "steps": 30,
+      "cfg": 5.5,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["2", 0],
+      "positive": ["4", 0],
+      "negative": ["4", 1],
+      "latent_image": ["5", 0]
+    }
+  },
+  "7": {
+    "class_type": "VAEDecodeHunyuan3D",
+    "inputs": {
+      "samples": ["6", 0],
+      "vae": ["2", 2],
+      "num_chunks": 8000,
+      "octree_resolution": 256
+    }
+  },
+  "8": {
+    "class_type": "VoxelToMesh",
+    "inputs": {
+      "voxel": ["7", 0],
+      "algorithm": "surface net",
+      "threshold": 0.6
+    }
+  },
+  "9": {
+    "class_type": "WeldVertices",
+    "inputs": {
+      "mesh": ["8", 0],
+      "epsilon_rel": 1e-05,
+      "epsilon_abs": 0.0
+    }
+  },
+  "10": {
+    "class_type": "FillHoles",
+    "inputs": {
+      "mesh": ["9", 0],
+      "max_perimeter": 0.03,
+      "weld_epsilon_rel": 1e-05,
+      "max_vertices": 16,
+      "fill_chains": false
+    }
+  },
+  "11": {
+    "class_type": "RemeshMesh",
+    "inputs": {
+      "mesh": ["10", 0],
+      "resolution": 256,
+      "sign_mode": "udf",
+      "band": 1.0,
+      "project_back": 0.0,
+      "fix_poles": false,
+      "smooth_iters": 2,
+      "drop_small_components": 0.01
+    }
+  },
+  "12": {
+    "class_type": "DecimateMesh",
+    "inputs": {
+      "mesh": ["11", 0],
+      "target_face_count": 40000,
+      "placement_mode": "qem",
+      "clamp_v_to_edge": true
+    }
+  },
+  "13": {
+    "class_type": "MeshToFile3D",
+    "inputs": {
+      "mesh": ["12", 0]
+    }
+  },
+  "14": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "mesh": ["13", 0],
+      "filename_prefix": "3d/partsmith_hunyuan3d"
+    }
+  }
+}

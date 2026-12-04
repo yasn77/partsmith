@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "partsmith"
+version = "0.1.0"
+description = "Local-first, zero-frontier-token 3D printing design engine combining parametric Code-CAD, ComfyUI 3D, and deterministic verification"
+readme = "ARCHITECTURE.md"
+requires-python = ">=3.12"
+dependencies = [
+    "build123d>=0.9.0",
+    "trimesh>=4.4.0",
+    "manifold3d>=3.0.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "networkx>=3.0",
+    "lxml>=5.0.0",
+    "rtree>=1.2.0",
+    "Pillow>=10.0.0",
+    "pydantic>=2.7.0",
+    "typer>=0.12.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+viewer = [
+    "ocp-vscode>=2.5.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+partsmith = "partsmith.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/partsmith"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

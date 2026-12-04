@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:843137cefc606aa8aa8f9a674ad16be1644fbffc855f5083620f02c8d2ac5d2a",
+  "claims": [
+    {
+      "id": "claim_8475fbf3206640e1805d06fec2655e7e",
+      "statement": "run_new_pipeline and run_edit_pipeline run bounded stateless Gate 1 and Gate 2 loops with AST PARAMS fast-path edits, history/iter_XX.py snapshots, conditional ocp_vscode push, and manifest.json generation.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/pipeline/orchestrator.py#L401-L969",
+          "version": "repo-lines-v1:sha256:8ef081780cd032d554e83d8b6eaf5474e438c46896bb3583da707f71aceedc2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0Zjg2YTQyMDcxMTI0NTA2MTAxOGZhOTMwYWE2MzYxMWRiYTZhMDUyNDQ5ZTMxMzliMTljYzRkYWY5ODFmZWZhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNmVmYWZiNmRlYzIyZWY4ZTBlYWU0MmJjODhkOGM3MjYyNjE2ZjA3NWRjMTdiY2UwNjk1NTI1MTdkYzE5ZDc0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_37d27c0553444107ae035decf3765a16",
+      "statement": "append_run_record and read_run_records persist RunRecord entries as compact single-line JSONL records for model benchmarking and fine-tuning datasets.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/pipeline/telemetry.py#L11-L54",
+          "version": "repo-lines-v1:sha256:8d3ad15b26f0c045a4e0e325c46bba01b5c649673aff8a7d32998b495b744be9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwZGJiMDczNGM5Yjk3OTA0Y2MwMmU2YTIzYjY0ZTc4NWY3NTdjMDlhYjAwNzVlYzcyNjlkYmFmY2M4ZWRkMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlYWJlZjFkNTE5ZGM0YzlmNDMwNjFiMGJjNDkzNDE2MWNkMzNhOWJmNmYyZWJiODg5YzgxYThhNjc4ZWU0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3bdbfec61c04d7899c775304bb53797",
+      "statement": "skills/partsmith/SKILL.md defines the portable harness skill covering all 7 CLI subcommands, JSON stdout/exit-code contracts, routing guidelines, and FDM printability conventions.",
+      "evidence": [
+        {
+          "resource": "repo://skills/partsmith/SKILL.md#L1-L123",
+          "version": "repo-lines-v1:sha256:7e19de29632d1d5531b24c4fb682d707a0db653654ab160ce7321ae344bccb5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNTJkNzExMTAzZDUwYTQzNzgzMGM2ZmJjZDA0ZmI0YmFiNDlhMGY4MmY2ZDI2ZDFjNzkxYzZlODQ4OGRkMDkwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYzE5YjI4N2JmYmRjNjAwMjgwNTE5ZWI5ZWU0OGRkMGMwMzk3ZWI5ZTVjNDY3ODhiZmU3YmNjYjcxYjEzNjA2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T22:22:27.837Z"
+  }
+}

@@ -1,0 +1,35 @@
+[tools]
+python = "3.12"
+uv = "latest"
+ruff = "latest"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.install]
+description = "Install partsmith and dev dependencies into .venv"
+run = "uv pip install -e '.[dev]'"
+
+[tasks.install-all]
+description = "Install partsmith with dev and optional ocp_vscode viewer dependencies"
+run = "uv pip install -e '.[dev,viewer]'"
+
+[tasks.test]
+description = "Run pytest test suite"
+run = "pytest -v"
+
+[tasks.lint]
+description = "Run ruff linter on src and tests"
+run = "ruff check src tests"
+
+[tasks.fmt]
+description = "Format src and tests with ruff"
+run = "ruff format src tests"
+
+[tasks.check]
+description = "Run ruff lint and pytest suite"
+depends = ["lint", "test"]
+
+[tasks.viewer]
+description = "Launch standalone ocp_vscode 3D viewer on port 3939"
+run = "python -m ocp_vscode --port 3939"

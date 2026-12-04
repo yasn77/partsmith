@@ -1,0 +1,35 @@
+# partsmith default configuration
+# Copy to ~/.config/partsmith/config.toml or override via PARTSMITH_* env vars.
+
+[endpoints]
+# OpenAI-compatible LLM server (e.g. http://192.168.1.50:11434/v1 on LAN GPU host)
+llm_base_url = "http://127.0.0.1:11434/v1"
+llm_api_key = "local"
+# Optional per-role endpoint overrides (leave empty to inherit llm_base_url)
+triage_base_url = ""
+vision_base_url = ""
+
+# ComfyUI HTTP/WebSocket endpoint (e.g. http://192.168.1.50:8188 on GPU 1 server)
+comfy_url = "http://127.0.0.1:8188"
+
+# Local ocp_vscode live viewer
+viewer_host = "127.0.0.1"
+viewer_port = 3939
+
+[models]
+# Override via CLI (--llm / --triage-llm / --vision-llm) or PARTSMITH_* env vars
+coder_model = ""
+triage_model = ""
+# When vision_model is unset, Gate 2 gracefully skips with a manifest note
+vision_model = ""
+
+[retries]
+max_gate1_retries = 3
+max_gate2_retries = 2
+sandbox_timeout_s = 30
+
+[printer]
+default_profile = "fdm_04mm"
+
+[telemetry]
+log_path = "~/.local/share/partsmith/runs.jsonl"

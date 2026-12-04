@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3385b8223d41e95f06544686d689c3f65a4405e50d6daf6e4ac651bc5e7c4bc1",
+  "claims": [
+    {
+      "id": "claim_951c4a023a104fcf812d68b6cb7301a4",
+      "statement": "partsmith is a Python >=3.12 local-first 3D printing design engine combining cadkit on build123d, ComfyUI 3D mesh generation, deterministic Gate 1 linting, and System-1/Vision repair loops.",
+      "evidence": [
+        {
+          "resource": "repo://ARCHITECTURE.md#L1-L27",
+          "version": "repo-lines-v1:sha256:76368987549d62c4a9b2a6c382931c5cd13139de4723cb86787b531eeacce6ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMzUzZDE1Nzc0ZjE1MDdmNjIyOGE5OTBkMjZiMmMwZDA1MWIyMzc2MjRiZWI5ZTQ4Y2E5ODA0MzJkODk4MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNTM5YWVkNjRhM2ZmNmM4ZGMyMmEyN2U3NjA5YTQyZGViN2ZhMjYzNGEyNTEwMDg2MDE1MDkwNTkyZTA2MjQifQ"
+        },
+        {
+          "resource": "repo://pyproject.toml#L1-L50",
+          "version": "repo-lines-v1:sha256:2d771464ced5c442b6171351c5fcb95c9513cd6df460e9ff45e3f4bbd8e6efdd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NTY5OTQ2YWM5YmJlN2NiMmNkZWMzZjhiZWNmMzQzNzUwYzU4YjliMzIxZWMyMTk1YmZiYWFiMmFhOGM0YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMWI1ZWMxMGRjOTQxNjQ3ZDZiMjllM2Q4MzgyMDhhNjI1MGI0ODJjNjMzMjU0ZGVlNWU2YTNlNDhiNmMzOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5bcad9f5a4f453ab5619db42d801f50",
+      "statement": "Phases 1-4 deliver the cadkit DSL, subprocess sandbox, Gate 1 linter, renderer, System-1 router/triage/Vision critic, 8-recipe RAG catalog, modular ComfyUI pipeline, JSONL telemetry, all 7 CLI commands, and SKILL.md.",
+      "evidence": [
+        {
+          "resource": "repo://ARCHITECTURE.md#L329-L359",
+          "version": "repo-lines-v1:sha256:67e6451a2f6ed8257e676ed64ff77a4281e203c854a1e4804ee1e44c398863c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ODA4YmY2MGFhN2RmODE0NmQ0NWY5NjUwYTg4MWI2MmI3NjRhZTJmNDg2Y2MzZTYwODJiYzdkN2RkNzQwN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ZWIyOGU3NTExYjM0ZTRlNGUyMzg3ZGY3ZjViMDZhOTZjMGMwNTM4OGMzNDU5Zjg0YjJlOGEwYmViZWRkYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://skills/partsmith/SKILL.md#L1-L123",
+          "version": "repo-lines-v1:sha256:7e19de29632d1d5531b24c4fb682d707a0db653654ab160ce7321ae344bccb5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNTJkNzExMTAzZDUwYTQzNzgzMGM2ZmJjZDA0ZmI0YmFiNDlhMGY4MmY2ZDI2ZDFjNzkxYzZlODQ4OGRkMDkwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYzE5YjI4N2JmYmRjNjAwMjgwNTE5ZWI5ZWU0OGRkMGMwMzk3ZWI5ZTVjNDY3ODhiZmU3YmNjYjcxYjEzNjA2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/partsmith/cli.py#L1-L560",
+          "version": "repo-lines-v1:sha256:d7fcbed0ff38eccdb37ec0894fe863ba4df5e0d39d0e6842a9c12ab529742446:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NWNkYmEyZjNjMGYxZjg0YTE4Y2MwZjA5ZmExMDhlMmEwZTlkMjgxZTRkOTJlM2YwMmY3ZWYwNzJlMTgzYzgyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T22:22:27.837Z"
+  }
+}

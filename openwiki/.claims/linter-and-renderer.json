@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e6eaa0f19fdc9409e4c041864ea721f353907f3d309418753f0f0b078ab305ff",
+  "claims": [
+    {
+      "id": "claim_5de1cde5c8aa43ff8b037d7c823e89dd",
+      "statement": "lint_assembly_meshes checks watertightness, disconnected shells, floating assembly parts, build-plate alignment, build volume fit, bed contact area, unsupported overhang area, and seeded raycast minimum wall thickness.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/linter/checks.py#L194-L429",
+          "version": "repo-lines-v1:sha256:3006f660d52cf702dbce40a7e18291ebb29207dd32067433a585687b8214ebee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ODVhZGM4OTg4YWRhYjJhODY2ZTIzMmU2NzJkNjQ4NDdmYTM1NDNmOTczMzllNzlkMTY5MTk3MGQ5YTI5ZjQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOWZmYmUxOWJhMzRkMDViNWNhYjFmYWY3ZmI3YWNkNmIwNjZkNDY1MDQxNjEzYTc2ZDY4ZDBlZmQ0MDExODgxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_498aae913bb54b789603a3815f6c81db",
+      "statement": "Multi-part overhang detection filters out downward faces directly supported by another part beneath them and uses a 0.5-degree tolerance above max_overhang_deg to pass exact 45-degree chamfers and teardrops.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/linter/checks.py#L90-L185",
+          "version": "repo-lines-v1:sha256:41871ab4e3b513e8c635ddb480a715e98fdd057e2e53019f4233030063058e88:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMjc1N2E1NzNlN2RkZjVjM2UxOWUzYWNlYTllNmY2YmY1ODgyMzk3YjdmZDQ1ZjA3ZGYzNzhlZDcyOTViZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MTY2MjI3ZDE4NzJkNTgxODI3NmE3MWJjZWUyM2YwZTE4N2I3ZDA4MGI0YjY2OGE3NTI4MTlhZGIwMTQ2NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1ODk4Mzg0MjllYTAwN2MyODBhNzdkNzhiNTcwZGQxNzU2NjYzMzkzMTMxMjlkMjk2YzcxYzc1NDEwNTZlZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxYjAzODY4N2U5ZTMzNmVhZDAxNDQzMDBkNDdiZjM4N2RkOGZkNWUwODA4ZGJmNzIwMzQxZTdjNTc1YjFmMTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d986baf632a4c30a5b5429053058e3a",
+      "statement": "render_contact_sheet renders a 1280x1040 4-view PNG with pure NumPy and Pillow, featuring uniform millimeter scaling, a 10 mm orthographic grid, and a color-coded named-part legend.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/render/contact_sheet.py#L123-L294",
+          "version": "repo-lines-v1:sha256:a61c6804facd36d9567d94f578e0fed37a258c46416b9f5802d4692f6913af95:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhYTlkNTcyOTE0ODM3ZTQ1OTI0ZjFkZWVhM2I3MjhmNjQxMmI1MTYxMjBkMDEwMzBkMTQzOWZjMjBlNjVjMmI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyZjQ2OWQ1NzQ5MGQwMTNmZTg4NzI3MTcwZjMwMjJjNTQ0ZmJhNzNlNzI0NDIzYjhhYWUxN2M5OTI4NmQ3OTAxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwYzlmY2I0ZWY3MDFiNzNjZTc1OTI5N2U5MGNiNTRiMjI3NmRmNTM5MTcyY2Q0NTEyYTY5YmFiMmE2ZWQwMzlhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T21:54:23.717Z"
+  }
+}

@@ -1,0 +1,12 @@
+name = "fdm_04mm"
+nozzle_mm = 0.4
+layer_height_mm = 0.2
+max_overhang_deg = 45.0
+min_wall_mm = 1.2
+clearance_mm = 0.25
+bed_x_mm = 256.0
+bed_y_mm = 256.0
+bed_z_mm = 256.0
+min_bed_contact_mm2 = 25.0
+overhang_area_warn_mm2 = 5.0
+overhang_area_error_mm2 = 25.0

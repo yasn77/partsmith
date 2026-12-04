@@ -1,0 +1,15 @@
+{
+  "name": "stage2_hunyuan3d_v2_1",
+  "stage": "image_to_3d",
+  "description": "Stage 2 Hunyuan3D 2.1 Image-to-3D generation with built-in watertight mesh cleanup chain.",
+  "model_loader_node": "ImageOnlyCheckpointLoader",
+  "model_input_field": "ckpt_name",
+  "output_node_id": "14",
+  "output_kind": "mesh",
+  "parameters": {
+    "image": ["1", "image"],
+    "checkpoint": ["2", "ckpt_name"],
+    "seed": ["6", "seed"],
+    "target_faces": ["12", "target_face_count"]
+  }
+}

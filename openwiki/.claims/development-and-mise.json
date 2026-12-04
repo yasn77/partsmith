@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e00f50dc7223f106ec723b6bb528faa89330ac1ff9baf70f7d15b91f0c51e388",
+  "claims": [
+    {
+      "id": "claim_0df37d9098d041ebba3c0e74bdd8c00e",
+      "statement": "mise.toml pins python 3.12, uv, and ruff, manages .venv, and defines install, install-all, test, lint, fmt, check, and viewer tasks.",
+      "evidence": [
+        {
+          "resource": "repo://mise.toml#L1-L35",
+          "version": "repo-lines-v1:sha256:dcf3006738531c2cd73b340829f70c94119eb58d4bdee0773f08fe88036a2f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWQ4ZTRlNGI0ZDEyZDJjNjA2YzM2Y2UxNjIyYmMxZDkzMmE3MjBkOGNkYmQ1ZmJkOTc2ZWZlZDU3ZTk2ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_17265e65a0be4f829b6449d1b7bda812",
+      "statement": "AGENTS.md mandates using mise tasks, verifying dependency docs via Context7/DeepWiki/web search, keeping OpenWiki updated via MCP lifecycle, and passing mise run check before finishing tasks.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L70",
+          "version": "repo-lines-v1:sha256:060c42da720622b4f0817cecd7b614444f22428068bfbc02d8e4c525db6d7f52:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMzUzNWE2ZjIxODY1MzFkZmRlZDQ2NzdlOTIyNTRkMjJlZDBhNWIyOGNjNDY0NGQyNDc5N2Y0NTZlNTczMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_47fec1904023498999682c23670afcb2",
+      "statement": "Integration tests verify end-to-end partsmith build, inspect, and check workflows including verifying every part label inside exported .3mf XML and exit code 2 on Gate 1 failures.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/test_cli_phase1.py#L1-L138",
+          "version": "repo-lines-v1:sha256:a21e5cb0436a44f6eb990301b3da58535e13c2e0ff51207336e2090025850652:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYWMzYzU2MWE4MmE0ZGY3MDBlMWRhZWJlODgxN2E0MTA5MzNlMGZiZmM1OWU4Y2ExOTNiYWE3ZWJhMzE3MjQ1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZGUzNmQ2ZTQ3YzVmNGRmYmQ0ZmFhNWQ5N2ZlYzVkNmNjMDg0OWVkNGE5MGYwYzIzZmIxZDRhMWFkNDYxYjdkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ec43036dbed42578e0123b6935cb136",
+      "statement": "The full test suite validates all 8 cadkit recipes through Gate 1 and tests end-to-end CLI new, fast-path edit, hybrid ComfyUI + manifold3d boolean pipelines, models, templates, and check --vision using mocked HTTP transports.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/test_cli_full.py#L1-L480",
+          "version": "repo-lines-v1:sha256:e71565c3a1654658c6f1de69d491a17a75f7d0f7140ca7cb4b72e22e4a776a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1Y2Q4ODNhZWVmY2Y0OTg5ZWE4ZDBmY2YxN2Q4ZDU3NWJhOTU3OTY3MjUxZGUzOTI1YTAxN2QxNWYyZmIwMmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MGQ2ZjVmOWNiNDM2NzkxMDVjZWM1YmUzZjYyZTY5NjRhMjUxN2IyMDE2ZjFlZWYwZWIwNzZlNWY2OGZlNDIyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unit/test_recipes.py#L1-L107",
+          "version": "repo-lines-v1:sha256:c227f57584a2abd9e7d14ef251a6455d85e89da801c42ab8369437722d51ccc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOGFkMzY3OGJkY2Y1MTJiYzI1NjllZGExOTYzODgwZjQ4N2FhOWY3NmEyMmZkYWFhMGNmNGViYjc0MDljYjM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T22:22:27.837Z"
+  }
+}

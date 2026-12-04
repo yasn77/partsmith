@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:61d48d1391ac642d0346744b4a84b19c6a6fbff0a47ff791ec89b8872d88359a",
+  "claims": [
+    {
+      "id": "claim_cd62f669ec35475cbbbaf4743b435a46",
+      "statement": "cadkit primitives default to millimeters, Z-up, and resting on z = 0 centered in X/Y, and every CadPart syncs its unique name to shape.label.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cadkit/primitives.py#L20-L109",
+          "version": "repo-lines-v1:sha256:6212dfbe7f92ec3cfbeea55b1667e4bf86cb5eb1f905091a0ba693cd5ec8b575:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMzk5OWEwYjNhNTkxMmEwYmMxYWM2NjNlYWVjNTU1ZTllMGU5Y2JmMzllODRhMWZkZDMzZmE2ZmMzYTY0OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZTE4ZThkMDgzMTk5YjE0MTlmOTA0ZmI0MTBkYmJiZGRjMDM5ODRlYzMxMjRmMzYzYzI0MTVkZDQ3ZTM0ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YjNhMjFmNTVlYjcwODYyNTUzNDVmOWQ2NGQ1YjllODhiN2ZkNmYxOTdiOTkzMGNiNDQxMWFjZjM3Y2Q4MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/partsmith/cadkit/types.py#L25-L168",
+          "version": "repo-lines-v1:sha256:ba087681df8ba232e64d177f0ea6f4178f1c87af363e364469fae12362e9e27c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZTQ0NmUxZjc4ZWI2YmJjYzUyZjgzOTViNWFkMjMzMmMwNTdjMzdlMmYzMzgyM2QyYWY3MTE0NzJjNTE0Y2FiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzM2IzNGRhNWM5NjZmMTljY2Q3NDdjNTJiZDZkNzU2NjkxNTA4MDkwYmUzNjUxYjg0NzFmZGI2NWIxOTdhOTIxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4b2e9d4dc01437b929fc4a425ddfd1b",
+      "statement": "add, cut, and intersect use build123d B-Rep operations for B-Rep operands and automatically delegate to manifold3d mesh booleans when any operand is mesh-backed.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cadkit/compose.py#L106-L152",
+          "version": "repo-lines-v1:sha256:ac673af5c634463f015d10f5ea8c07eb68b78ecc9e4152401463e54eb08101aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NTlhMDc3MTA3NGJkOGI1MDQyN2FmNTEwNjdiYjE5ZjM3ZjljNjYyODcyZGY4ZWIxYzVmZWY3MTVlZGU3ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOGQ4YTAxMDIyN2NiMDI1OTRiZmRlMDExYzQwZjNiNzA1M2VkYjlhZjAxMDU1MTY4MzZhYTFkNzBmZGNkYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNDhlMTM1NTJmZWMwZjE4NzM0ZmNjYjNkMmQwMGY2NjkyYWZjMjQzOWI1ZDQxMmU1MjFiMjc3MjYyYTU5MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNzY0MzgyNzA3MWE0MzMxZjFmODEzZjllYzhhM2E0MmVjZDlkMmJmZTEyMzYwZjNiZTI0ZGMxOTE4NDIzZjQifQ"
+        },
+        {
+          "resource": "repo://src/partsmith/cadkit/mesh_bridge.py#L21-L158",
+          "version": "repo-lines-v1:sha256:351c3f8b32ebc33f445e93f53700903363daf0662edd35332833002f2408ba90:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMTZjOTQyNTg1ZDEyODQzY2RjNGE0NjVkNWQ0NDdiMjU3Y2M3NzhmNThjY2I1ZjBmNjFjODY5ZTJmOWFhM2UzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlM2E5MWJlMTc2YzQ4Y2Q0ZDgyYjM1ODAwNmUyMDhmMWUzZmFmZGNlYWE1NWNkZjA4Yzg3NTQ2YzQxYjhhNDRjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYTY2YWNhMzA1NmVjNjM5OGZhNGNhYzVhZGE5YmJjZmE2MGViYjkwNGQzZDRjZDZlMDc5NTVjMzRhNDMzYzIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_baf4a00e246d427fb11fc8fa50e8831b",
+      "statement": "export_assembly preserves per-part names inside .3mf exports using build123d.Mesher for pure B-Rep assemblies or trimesh.Scene for hybrid/mesh assemblies.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cadkit/export.py#L34-L141",
+          "version": "repo-lines-v1:sha256:b11e3c07eaab76313fe6a9ce28f0e6c87e9cf8bb5da39f487c6f07f0e72f0296:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNWFiNzViMjM5Njg2ZTJlNGRkYzk4NDM5YTcyMmYxZTIyNzA4Nzk2YzNmN2E0Mjc5MjEzZmM3NjhlZjhlOGMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2OGJhZDVhOWEwNzcyMDFiMzVkNTNlMDg4MmNhMGY1ZTE1Y2JhODBlZWMyOWNlNjk4NTNhMWE4YjlhNWVlYTJkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_865170e9983c417ebcf26406d94abf5e",
+      "statement": "Untrusted model.py scripts pass AST import/call validation and execute in an isolated worker subprocess with restricted builtins, optional PARAMS extraction/patching, and a configurable timeout.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cadkit/_worker.py#L1-L206",
+          "version": "repo-lines-v1:sha256:91f6222c303911343e83227694e522b7246482fa4b155ed2c77c9c5daea6dc23:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOTBmODM1ODYwN2ExOTliMzdjZWYwZGY3OWU4YjM0NThkY2M5ZThmMWJkNTczYWRiYjJhYzQ1M2MxYmJhNjk4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYjY0ZTkyMDAwYTE5Y2EzODU5M2E0ZTZhMGJhYzc3MDk2ZDFlOTg2OTQ5YTNiNjI4MjZiN2NlYTRmNzNkOWU5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/partsmith/cadkit/sandbox.py#L15-L273",
+          "version": "repo-lines-v1:sha256:84696aae5a88b0eeb2ab28d53a202629a10e355e23b53da9f1fd4f00b34b8584:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjM0ZTNkOWMzMzY0ZjhmM2I5OWU1MWIyZDM3ZjUwMmI1MmJhNmY5MGZhYzA1YjU5ODZkMjUwMTExOGIxZTA0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T21:54:23.717Z"
+  }
+}

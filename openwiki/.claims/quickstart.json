@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8c9595d70d69e8dbbc0c498e462fa24241aade219f59f57ae735d27f6e01df5e",
+  "claims": [
+    {
+      "id": "claim_83460dd1e5094a4ba8c5bcb3bed8967d",
+      "statement": "mise install and mise run install provision Python 3.12, uv, ruff, and the editable .venv environment for partsmith.",
+      "evidence": [
+        {
+          "resource": "repo://mise.toml#L1-L35",
+          "version": "repo-lines-v1:sha256:dcf3006738531c2cd73b340829f70c94119eb58d4bdee0773f08fe88036a2f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWQ4ZTRlNGI0ZDEyZDJjNjA2YzM2Y2UxNjIyYmMxZDkzMmE3MjBkOGNkYmQ1ZmJkOTc2ZWZlZDU3ZTk2ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06cec8662a604b34a8c50212f7ff7142",
+      "statement": "partsmith provides new, edit, build, check (with optional --vision), inspect, models, and templates CLI commands that output .3mf, .step, .stl, preview_4view.png, and manifest.json with JSON on stdout.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cli.py#L77-L560",
+          "version": "repo-lines-v1:sha256:a34b02c2d81d5a867cbda16c3b0e1a4a1d8fac69c670fdac58de0fc8fafa6cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOTU5YmQ0OWU3Y2NkYTZiMGMzZDVjYTU0MzE1OGU2OGMyMjQ4ODM5MzZmYTRjNTYzNWJjZmY4YWRlNzViMWY1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/integration/test_cli_full.py#L104-L480",
+          "version": "repo-lines-v1:sha256:9844a644672e6230058dcd4cbdab6fe4139662ffb558e5212c988b4cee8e0916:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYzRhMGY2OTczMTBiZjhmYmRiMmQ5Mjg1Y2FjMTgxYTg5ZGZhNWYyYzhmMTNlMjdlZGExYTdlZjlmMjdjYmUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MGQ2ZjVmOWNiNDM2NzkxMDVjZWM1YmUzZjYyZTY5NjRhMjUxN2IyMDE2ZjFlZWYwZWIwNzZlNWY2OGZlNDIyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4NjE1MDY3NDllZjg3ZmUyMTBlZDA2M2U5MWRlZTAzOTFjNThmZDlkMTgzZGVlM2ViMjEwN2Q1N2MzMjhlYjkyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-04T22:22:27.837Z"
+  }
+}

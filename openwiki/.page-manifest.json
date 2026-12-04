@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture.md": {
+      "pageVersion": "sha256:ff73fd5efdb59ebadb4b9eee3458a5ec1a3d1c36f51687d155e821f965e14ad3",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/cadkit-dsl-and-sandbox.md": {
+      "sourceFingerprint": "sha256:6b7339be84e72cdab91564dc94646fc1e19b6eb66d6c0df5e9872bb65b4ec76c",
+      "pageVersion": "sha256:61d48d1391ac642d0346744b4a84b19c6a6fbff0a47ff791ec89b8872d88359a",
+      "completedBy": "antigravity",
+      "completedRunId": "5f0bbbf1-b76b-435c-b879-aff7e2477c1c"
+    },
+    "/openwiki/cli-and-configuration.md": {
+      "pageVersion": "sha256:a8e0c6d0352db24ad35543d43ad576793c6c7cd84daff0e5d2a27bce6df98c24",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/comfyui-3d-pipeline.md": {
+      "pageVersion": "sha256:b52ebafc17260d20b5857ecdf3000744afdcd88b07502b7c3bdc45d60ccd3ff8",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/development-and-mise.md": {
+      "pageVersion": "sha256:e00f50dc7223f106ec723b6bb528faa89330ac1ff9baf70f7d15b91f0c51e388",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/linter-and-renderer.md": {
+      "sourceFingerprint": "sha256:6b7339be84e72cdab91564dc94646fc1e19b6eb66d6c0df5e9872bb65b4ec76c",
+      "pageVersion": "sha256:e6eaa0f19fdc9409e4c041864ea721f353907f3d309418753f0f0b078ab305ff",
+      "completedBy": "antigravity",
+      "completedRunId": "5f0bbbf1-b76b-435c-b879-aff7e2477c1c"
+    },
+    "/openwiki/llm-and-system1.md": {
+      "pageVersion": "sha256:6193e7dc5f0d2cd1f4f6e341370fc46b6ec609e0451cce4e15e7d5f268446a1a",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/orchestrator-telemetry-and-skill.md": {
+      "pageVersion": "sha256:843137cefc606aa8aa8f9a674ad16be1644fbffc855f5083620f02c8d2ac5d2a",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/overview.md": {
+      "pageVersion": "sha256:3385b8223d41e95f06544686d689c3f65a4405e50d6daf6e4ac651bc5e7c4bc1",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:8c9595d70d69e8dbbc0c498e462fa24241aade219f59f57ae735d27f6e01df5e",
+      "completedBy": "antigravity",
+      "completedRunId": "88cd8613-54c1-4761-ad0f-3ea6247aa941",
+      "sourceFingerprint": "sha256:87be4be36762063358047602d0261cb7ec96a9a25a72ead802f2cf25d7f7bada"
+    }
+  }
+}

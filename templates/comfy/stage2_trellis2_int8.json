@@ -1,0 +1,81 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "concept.png",
+      "upload": "image"
+    }
+  },
+  "2": {
+    "class_type": "Trellis2ModelLoader",
+    "inputs": {
+      "model_name": "TRELLIS.2-4B-int8",
+      "precision": "int8",
+      "backend": "flash_attn"
+    }
+  },
+  "3": {
+    "class_type": "Trellis2ImageTo3D",
+    "inputs": {
+      "image": ["1", 0],
+      "trellis_model": ["2", 0],
+      "seed": 42,
+      "ss_sampling_steps": 12,
+      "slat_sampling_steps": 12,
+      "cfg_strength": 7.5
+    }
+  },
+  "4": {
+    "class_type": "WeldVertices",
+    "inputs": {
+      "mesh": ["3", 0],
+      "epsilon_rel": 1e-05,
+      "epsilon_abs": 0.0
+    }
+  },
+  "5": {
+    "class_type": "FillHoles",
+    "inputs": {
+      "mesh": ["4", 0],
+      "max_perimeter": 0.03,
+      "weld_epsilon_rel": 1e-05,
+      "max_vertices": 16,
+      "fill_chains": false
+    }
+  },
+  "6": {
+    "class_type": "RemeshMesh",
+    "inputs": {
+      "mesh": ["5", 0],
+      "resolution": 256,
+      "sign_mode": "udf",
+      "band": 1.0,
+      "project_back": 0.0,
+      "fix_poles": false,
+      "smooth_iters": 2,
+      "drop_small_components": 0.01
+    }
+  },
+  "7": {
+    "class_type": "DecimateMesh",
+    "inputs": {
+      "mesh": ["6", 0],
+      "target_face_count": 40000,
+      "placement_mode": "qem",
+      "clamp_v_to_edge": true
+    }
+  },
+  "8": {
+    "class_type": "MeshToFile3D",
+    "inputs": {
+      "mesh": ["7", 0]
+    }
+  },
+  "9": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "mesh": ["8", 0],
+      "filename_prefix": "3d/partsmith_trellis2"
+    }
+  }
+}
