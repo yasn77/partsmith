@@ -1,14 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:843137cefc606aa8aa8f9a674ad16be1644fbffc855f5083620f02c8d2ac5d2a",
+  "pageVersion": "sha256:e9c1ffc21c6d48019cf239fd7775e0c52805b2c4e77430687a81c769132d3d55",
   "claims": [
     {
       "id": "claim_8475fbf3206640e1805d06fec2655e7e",
-      "statement": "run_new_pipeline and run_edit_pipeline run bounded stateless Gate 1 and Gate 2 loops with AST PARAMS fast-path edits, history/iter_XX.py snapshots, conditional ocp_vscode push, and manifest.json generation.",
+      "statement": "resolve_decision_client, _DecisionCoordinator, and evaluate_gate2_vision route System-1 tasks and Gate 2 verification through Clef/Jev Decisions API first, warn on stderr and fall back to coder_model on missing keys or DecisionError, and warn and skip Gate 2 gracefully when the active LLM does not support vision.",
       "evidence": [
         {
-          "resource": "repo://src/partsmith/pipeline/orchestrator.py#L401-L969",
-          "version": "repo-lines-v1:sha256:8ef081780cd032d554e83d8b6eaf5474e438c46896bb3583da707f71aceedc2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0Zjg2YTQyMDcxMTI0NTA2MTAxOGZhOTMwYWE2MzYxMWRiYTZhMDUyNDQ5ZTMxMzliMTljYzRkYWY5ODFmZWZhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNmVmYWZiNmRlYzIyZWY4ZTBlYWU0MmJjODhkOGM3MjYyNjE2ZjA3NWRjMTdiY2UwNjk1NTI1MTdkYzE5ZDc0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/partsmith/pipeline/orchestrator.py#L145-L600",
+          "version": "repo-lines-v1:sha256:526ee544c6fb51cdd9cdd07e695653bd08a4105e1c22a050de108a5e729daf80:eyJzZWxlY3RlZExpbmVDb3VudCI6NDU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYmIxMjliY2I5YjAyYjM5ZWFhZDVjZDAwNDllNmMxMWQ0Y2ZmY2NkOThjYzk5NGMyZTgwMGVmYWVmZTMyOGY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZWFlNTAzODg5NTlkNDgxOTI4YzlkOWI5Yzk4YTlhYzg2MTExZDVlYzMwNTFmMWEzNWFjOWEyY2MzNjI2ZGJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzZTQ1OWYyN2U3MzMzMTA2YTYyNzUwNjAwY2NhYzcwMmUyZjI5OGU0OTFkZjI5NzMzOTc3MTlmOGExMzY1MzJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNTk2ZTU4YzBhZTVjMTFiMzdiNmFiMGZhYjE3NWU0MWQ3MzExNmE2YjVmYTBkNjk2YzNkM2Y2Y2ZiMmUyMmU3In0"
+        },
+        {
+          "resource": "repo://src/partsmith/pipeline/orchestrator.py#L850-L1405",
+          "version": "repo-lines-v1:sha256:554086cf55f623ff8ec7372abee0e632b0adafbef22d071dbc74262afd2de633:eyJzZWxlY3RlZExpbmVDb3VudCI6NTU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYmUwZGI4MzFlOWI0MTBlYmIwOTdlZWU1ZGU1OWRlMWVhMDFiMDI2MTU4YjlmM2Q1OWFlYzg0MjQ5Y2YzYzhjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -24,17 +28,17 @@
     },
     {
       "id": "claim_e3bdbfec61c04d7899c775304bb53797",
-      "statement": "skills/partsmith/SKILL.md defines the portable harness skill covering all 7 CLI subcommands, JSON stdout/exit-code contracts, routing guidelines, and FDM printability conventions.",
+      "statement": "skills/partsmith/SKILL.md defines the validated portable harness skill covering all 7 CLI subcommands (including --decision-llm and --decision-url), Clef/Jev Decision API fallback and vision-disabled warnings, preflight models check, auth config, real stage2 ComfyUI templates, standalone ocp_viewer instructions, JSON stdout/exit-code contracts, routing guidelines, and FDM printability conventions.",
       "evidence": [
         {
-          "resource": "repo://skills/partsmith/SKILL.md#L1-L123",
-          "version": "repo-lines-v1:sha256:7e19de29632d1d5531b24c4fb682d707a0db653654ab160ce7321ae344bccb5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNTJkNzExMTAzZDUwYTQzNzgzMGM2ZmJjZDA0ZmI0YmFiNDlhMGY4MmY2ZDI2ZDFjNzkxYzZlODQ4OGRkMDkwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYzE5YjI4N2JmYmRjNjAwMjgwNTE5ZWI5ZWU0OGRkMGMwMzk3ZWI5ZTVjNDY3ODhiZmU3YmNjYjcxYjEzNjA2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://skills/partsmith/SKILL.md#L1-L129",
+          "version": "repo-lines-v1:sha256:8ef84a5262cd9fe88dcc5342774d24f09ee0cd45be73c9122669e613cb98aacc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNTJkNzExMTAzZDUwYTQzNzgzMGM2ZmJjZDA0ZmI0YmFiNDlhMGY4MmY2ZDI2ZDFjNzkxYzZlODQ4OGRkMDkwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYzE5YjI4N2JmYmRjNjAwMjgwNTE5ZWI5ZWU0OGRkMGMwMzk3ZWI5ZTVjNDY3ODhiZmU3YmNjYjcxYjEzNjA2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T16:19:35.130Z"
   }
 }

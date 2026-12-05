@@ -4,7 +4,7 @@ title: "Development Toolchain & Testing"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-04T22:22:27.837Z
+    at: 2026-12-05T16:19:35.130Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -14,9 +14,13 @@ sources:
     resource: repo://tests/integration/test_cli_full.py
   - id: openwiki-source-7ca83aa141bee45522fb052e
     resource: repo://tests/integration/test_cli_phase1.py
+  - id: openwiki-source-999e7c9106f00b50cb0fe764
+    resource: repo://tests/unit/test_config.py
+  - id: openwiki-source-72072c2729da33f3389f230f
+    resource: repo://tests/unit/test_llm.py
   - id: openwiki-source-0d77571c330c0aea6ce2e58e
     resource: repo://tests/unit/test_recipes.py
-generated: { by: "antigravity", at: "2026-12-04T22:22:27.837Z" }
+generated: { by: "antigravity", at: "2026-12-05T16:19:35.130Z" }
 ---
 
 # Development Toolchain & Testing
@@ -31,12 +35,12 @@ generated: { by: "antigravity", at: "2026-12-04T22:22:27.837Z" }
 - **Auto-managed Virtualenv:** `_.python.venv = { path = ".venv", create = true }`
 - **Standardized Tasks:**
   - `mise run install` — `uv pip install -e '.[dev]'`
-  - `mise run install-all` — `uv pip install -e '.[dev,viewer]'` (adds optional `ocp-vscode`)
+  - `mise run install-all` — `uv pip install -e '.[dev,viewer]'` (adds optional `ocp-viewer` and `ocp-vscode`)
   - `mise run lint` — `ruff check src tests`
   - `mise run fmt` — `ruff format src tests`
   - `mise run test` — `pytest -v`
   - `mise run check` — runs `lint` and `test` (required before finishing any task)
-  - `mise run viewer` — launches standalone `ocp_vscode` viewer on port `3939`
+  - `mise run viewer` — launches standalone `ocp_viewer` 3D viewer on `0.0.0.0:3939`
 
 ---
 
@@ -51,18 +55,19 @@ generated: { by: "antigravity", at: "2026-12-04T22:22:27.837Z" }
 ## Testing Suite (`tests/`)
 
 - **Unit tests (`tests/unit/`):**
-  - `test_config.py` — layered TOML loading, env overrides, and printer profile resolution.
-  - `test_cadkit.py` — primitives resting on `z = 0`, watertightness, `heatset_boss`, teardrop holes, counterbores, fillets/chamfers/shelling, patterns, and `manifold3d` hybrid booleans.
+  - `test_config.py` — layered TOML loading, env overrides, OpenRouter/Decision API key resolution (`OPENROUTER_API_KEY`, `PARTSMITH_DECISION_*`), and printer profile resolution.
+  - `test_cadkit.py` — primitives resting on `z = 0`, watertightness, `heatset_boss`, teardrop holes, counterbores, fillets/chamfers/shelling, patterns, `manifold3d` hybrid booleans, and `push_to_viewer` (`ocp_viewer` preference and `host` forwarding).
   - `test_sandbox.py` — AST import/call allowlist, `PARAMS` extraction/patching, isolated execution, and timeout enforcement.
   - `test_linter.py` — watertightness, disconnected shells, floating parts, stacked assemblies, bed alignment, build volume, 90-degree overhang vs. teardrop pass, and thin-wall checks.
   - `test_render.py` — 2x2 contact sheet dimensions, PNG validity, and non-blank part rendering.
-  - `test_llm.py` — mocked `OpenAICompatClient` (`json_schema` + 400/422 fallback, base64 vision payload, router, edit planner, triage circuit breaker, coder helpers).
+  - `test_llm.py` — mocked `OpenAICompatClient` (`json_schema` + 400/422 fallback, `supports_vision()`, `is_vision_unsupported_error()`), `DecisionClient` (Clef & Jev `/api/alpha/decisions` queries, `prepare_decision_image_data_url()` bounds & compression, TypeSafe headers, refusals), and Clef/Jev routing/edit/triage/Gate 2 adapters.
   - `test_recipes.py` — `RecipeRetriever` ranking plus live AST, sandbox execution, and Gate 1 validation across all 8 catalog recipes.
   - `test_comfy.py` — `ComfyTemplateRegistry`, mocked `ComfyClient`, modular Stage 1 -> `/free` -> optional Stage 1b -> Stage 2 -> `/free` flows.
   - `test_telemetry.py` — JSONL `RunRecord` roundtrips and `skills/partsmith/SKILL.md` frontmatter/command checks.
+  - `test_skill.py` — `skill-creator` `quick_validate.py` frontmatter length/character constraints, CLI subcommand documentation, and Stage-2 ComfyUI template parity checks.
 - **Integration tests (`tests/integration/`):**
   - `test_cli_phase1.py` — `partsmith build`, `inspect`, and `check`, verifying `.3mf` XML (`3D/3dmodel.model`) contains every part `.label`, plus exit code `2` on Gate 1 failures.
-  - `test_cli_full.py` — end-to-end `new` (parametric with Gate 1 triage + Gate 2 Vision `fix_cad`), fast-path `edit` (AST `PARAMS` patch bypassing coder LLM), hybrid ComfyUI + `manifold3d` boolean with `/free` VRAM clearing, `models`, `templates`, and `check --vision`.
+  - `test_cli_full.py` — end-to-end `new` (parametric with Gate 1 triage + Gate 2 Vision `fix_cad`), Clef & Jev OpenRouter Decision API happy paths, missing-key/503 Decision fallback to `coder_model`, proactive & reactive vision-unsupported warnings/skips, fast-path `edit` (AST `PARAMS` patch), hybrid ComfyUI + `manifold3d` boolean pipelines, `models`, `templates`, and `check --vision`.
 
 ---
 

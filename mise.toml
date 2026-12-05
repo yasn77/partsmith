@@ -31,5 +31,5 @@ description = "Run ruff lint and pytest suite"
 depends = ["lint", "test"]
 
 [tasks.viewer]
-description = "Launch standalone ocp_vscode 3D viewer on port 3939"
-run = "python -m ocp_vscode --port 3939"
+description = "Launch standalone ocp_viewer 3D viewer on 0.0.0.0:3939"
+run = "python -m ocp_viewer --host 0.0.0.0 --port 3939"

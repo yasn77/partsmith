@@ -2,31 +2,59 @@
 # Copy to ~/.config/partsmith/config.toml or override via PARTSMITH_* env vars.
 
 [endpoints]
-# OpenAI-compatible LLM server (e.g. http://192.168.1.50:11434/v1 on LAN GPU host)
+# Any OpenAI-compatible LLM server (local Ollama/llama-swap/vLLM or cloud OpenAI/OpenRouter)
 llm_base_url = "http://127.0.0.1:11434/v1"
-llm_api_key = "local"
-# Optional per-role endpoint overrides (leave empty to inherit llm_base_url)
-triage_base_url = ""
-vision_base_url = ""
+# Leave both empty for keyless local servers (e.g. llama-swap, Ollama).
+# Prefer *_api_key_env (e.g. "OPENAI_API_KEY") or PARTSMITH_LLM_API_KEY over plaintext keys.
+# Literal fields also support "env:VAR_NAME" syntax.
+llm_api_key = ""
+llm_api_key_env = ""
 
-# ComfyUI HTTP/WebSocket endpoint (e.g. http://192.168.1.50:8188 on GPU 1 server)
+# Optional per-role endpoint & key overrides (inherit llm_base_url / llm_api_key when unset;
+# keys are NOT inherited across different host URLs)
+triage_base_url = ""
+triage_api_key = ""
+triage_api_key_env = ""
+vision_base_url = ""
+vision_api_key = ""
+vision_api_key_env = ""
+
+# Dedicated System-1 Decision API endpoint (Cloudflare Clef / TypeSafe Jev on OpenRouter)
+# Automatically reads OPENROUTER_API_KEY when pointing at openrouter.ai and keys below are empty.
+decision_base_url = "https://openrouter.ai/api/alpha/decisions"
+decision_api_key = ""
+decision_api_key_env = ""
+
+# ComfyUI HTTP endpoint (local, reverse-proxied, or cloud)
 comfy_url = "http://127.0.0.1:8188"
+# Leave empty for keyless local ComfyUI. Auth types: "bearer", "x-api-key", or "basic" (user:pass)
+comfy_api_key = ""
+comfy_api_key_env = ""
+comfy_auth_type = "bearer"
+# Optional ComfyUI Partner/API Node key sent in POST /prompt extra_data.api_key_comfy_org
+comfy_org_api_key = ""
+comfy_org_api_key_env = ""
 
 # Local ocp_vscode live viewer
 viewer_host = "127.0.0.1"
 viewer_port = 3939
 
 [models]
-# Override via CLI (--llm / --triage-llm / --vision-llm) or PARTSMITH_* env vars
+# Override via CLI (--llm / --decision-llm / --triage-llm / --vision-llm) or PARTSMITH_* env vars
 coder_model = ""
+# Dedicated Decision model (e.g., "cloudflare/clef", "cloudflare/clef-flash", "typesafe/jev-1.14")
+# Falls back to triage_model / coder_model when unset or unavailable.
+decision_model = ""
 triage_model = ""
-# When vision_model is unset, Gate 2 gracefully skips with a manifest note
+# When vision_model is unset, Gate 2 tries decision_model (if vision-capable) or coder_model,
+# and warns + disables visual checks if the active model does not support vision.
 vision_model = ""
 
 [retries]
 max_gate1_retries = 3
 max_gate2_retries = 2
 sandbox_timeout_s = 30
+llm_timeout_s = 300
 
 [printer]
 default_profile = "fdm_04mm"

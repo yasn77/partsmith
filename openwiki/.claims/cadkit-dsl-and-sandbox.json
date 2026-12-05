@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:61d48d1391ac642d0346744b4a84b19c6a6fbff0a47ff791ec89b8872d88359a",
+  "pageVersion": "sha256:8fd65299d0b2d615fc6720ae850961ab610da48a8959b0c3dd2fc500158b9e51",
   "claims": [
     {
       "id": "claim_cd62f669ec35475cbbbaf4743b435a46",
@@ -53,10 +53,20 @@
           "version": "repo-lines-v1:sha256:84696aae5a88b0eeb2ab28d53a202629a10e355e23b53da9f1fd4f00b34b8584:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjM0ZTNkOWMzMzY0ZjhmM2I5OWU1MWIyZDM3ZjUwMmI1MmJhNmY5MGZhYzA1YjU5ODZkMjUwMTExOGIxZTA0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_c11e685202cb44acb0e24ecf25e51de7",
+      "statement": "push_to_viewer prefers standalone ocp_viewer with ocp_vscode fallback, forwards host=host to set_port when supported by signature inspection, and returns ViewerStatus with http://{host}:{port}.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cadkit/viewer.py#L1-L99",
+          "version": "repo-lines-v1:sha256:d8f9275e5859fc0404aba9c2fc822bdf3a2a398de17a6b5ca2ee73ab6a89fdbf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1N2VhMWJlZDM4ODU2Nzk0MjBhYjlhYzRhNDg4YzkzNTVkNzg1YzQ4N2FhMDYzMzVhMWUzMDY5ZjdkMmM2MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T21:54:23.717Z"
+    "at": "2026-12-05T02:38:50.074Z"
   }
 }

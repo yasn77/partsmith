@@ -630,3 +630,75 @@ def test_pipeline_optional_multiview_stage_and_fallback_keys(tmp_path: Path) -> 
         "view:cleaned.stl",
         "free",
     ]
+
+
+def test_comfy_client_auth_headers_org_key_and_check_health() -> None:
+    seen_headers: list[dict[str, str]] = []
+    seen_prompts: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_headers.append({k.lower(): v for k, v in request.headers.items()})
+        if request.url.path == "/system_stats":
+            if request.headers.get("authorization") == "Bearer deny":
+                return _json_response(401, {"error": "invalid token"})
+            return _json_response(200, {"system": {}})
+        if request.url.path == "/prompt":
+            seen_prompts.append(json.loads(request.content.decode("utf-8")))
+            return _json_response(200, {"prompt_id": "pid-auth"})
+        return _json_response(404, {})
+
+    # 1. Keyless skips auth headers and omits extra_data
+    with ComfyClient(transport=httpx.MockTransport(handler)) as keyless:
+        assert keyless.check_health() == (True, None)
+        keyless.queue_prompt({"1": {"class_type": "Test", "inputs": {}}})
+    assert "authorization" not in seen_headers[0]
+    assert "x-api-key" not in seen_headers[0]
+    assert "extra_data" not in seen_prompts[0]
+
+    # 2. Bearer auth + org_api_key
+    seen_headers.clear()
+    seen_prompts.clear()
+    with ComfyClient(
+        api_key="tok-123",
+        auth_type="bearer",
+        org_api_key="org-abc",
+        transport=httpx.MockTransport(handler),
+    ) as bearer_cli:
+        assert bearer_cli.check_health() == (True, None)
+        bearer_cli.queue_prompt({"1": {"class_type": "Test", "inputs": {}}})
+    assert seen_headers[0]["authorization"] == "Bearer tok-123"
+    assert seen_prompts[0]["extra_data"] == {"api_key_comfy_org": "org-abc"}
+
+    # 3. X-API-Key
+    seen_headers.clear()
+    with ComfyClient(
+        api_key="xkey-456",
+        auth_type="x-api-key",
+        transport=httpx.MockTransport(handler),
+    ) as xkey_cli:
+        assert xkey_cli.check_health() == (True, None)
+    assert seen_headers[0]["x-api-key"] == "xkey-456"
+    assert "authorization" not in seen_headers[0]
+
+    # 4. Basic auth
+    seen_headers.clear()
+    with ComfyClient(
+        api_key="user:secret",
+        auth_type="basic",
+        transport=httpx.MockTransport(handler),
+    ) as basic_cli:
+        assert basic_cli.check_health() == (True, None)
+    assert seen_headers[0]["authorization"] == "Basic dXNlcjpzZWNyZXQ="
+
+    # 5. 401 failure reason from check_health + invalid auth_type rejection
+    with ComfyClient(
+        api_key="deny",
+        auth_type="bearer",
+        transport=httpx.MockTransport(handler),
+    ) as bad:
+        ok, err = bad.check_health()
+        assert ok is False
+        assert err is not None and "401" in err and "authentication failed" in err
+
+    with pytest.raises(ValueError, match="Unsupported ComfyUI auth_type"):
+        ComfyClient(api_key="tok", auth_type="digest")  # type: ignore[arg-type]

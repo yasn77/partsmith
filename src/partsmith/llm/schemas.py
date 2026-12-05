@@ -30,6 +30,14 @@ class EditStrategy(BaseModel):
     rationale: str = ""
 
 
+class ParamPatch(BaseModel):
+    """Lightweight typed scalar parameter extraction for AST PARAMS patching."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    param_updates: dict[str, float | int | str | bool] = Field(default_factory=dict)
+
+
 class TriageDiagnosis(BaseModel):
     """Typed System-1 diagnosis for OpenCascade kernel or Gate 1 lint failures."""
 
@@ -89,6 +97,7 @@ def _apply_strict_object_rules(node: Any) -> None:
     # additionalProperties value-type sub-schema is preserved.
     if node.get("type") == "object" and isinstance(node.get("properties"), dict):
         node["additionalProperties"] = False
+        node["required"] = list(node["properties"].keys())
 
     for defs_key in ("$defs", "definitions"):
         defs = node.get(defs_key)

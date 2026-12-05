@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e00f50dc7223f106ec723b6bb528faa89330ac1ff9baf70f7d15b91f0c51e388",
+  "pageVersion": "sha256:f1f7b6d9d391491e62202e691a3b16c2cdbfebbde71414cb73c136de479687b1",
   "claims": [
     {
       "id": "claim_0df37d9098d041ebba3c0e74bdd8c00e",
@@ -8,17 +8,17 @@
       "evidence": [
         {
           "resource": "repo://mise.toml#L1-L35",
-          "version": "repo-lines-v1:sha256:dcf3006738531c2cd73b340829f70c94119eb58d4bdee0773f08fe88036a2f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWQ4ZTRlNGI0ZDEyZDJjNjA2YzM2Y2UxNjIyYmMxZDkzMmE3MjBkOGNkYmQ1ZmJkOTc2ZWZlZDU3ZTk2ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:2d7d5887b6625ee0ef4398a70c2eb0535915df243cc47ca922b233849ac0f743:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MWVmMTVmYmFiMjJjZTMwZDdlOGQ5OTM3YzBjZjI2YTBlYjE3N2Y1MWFiZTE0NzkxNDQyNWViYzI1NTQ3NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_17265e65a0be4f829b6449d1b7bda812",
-      "statement": "AGENTS.md mandates using mise tasks, verifying dependency docs via Context7/DeepWiki/web search, keeping OpenWiki updated via MCP lifecycle, and passing mise run check before finishing tasks.",
+      "statement": "AGENTS.md mandates using mise tasks, verifying dependency docs via Context7/DeepWiki/web search, enforcing Clef/Jev Decision API priority with coder_model fallback and graceful vision disablement, keeping OpenWiki updated via MCP lifecycle, and passing mise run check before finishing tasks.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L1-L70",
-          "version": "repo-lines-v1:sha256:060c42da720622b4f0817cecd7b614444f22428068bfbc02d8e4c525db6d7f52:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMzUzNWE2ZjIxODY1MzFkZmRlZDQ2NzdlOTIyNTRkMjJlZDBhNWIyOGNjNDY0NGQyNDc5N2Y0NTZlNTczMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:1120d0b2ccd806c132f0c1a8385cf9b43ddae7adefe2813b0bb8cc212f137dba:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMzUzNWE2ZjIxODY1MzFkZmRlZDQ2NzdlOTIyNTRkMjJlZDBhNWIyOGNjNDY0NGQyNDc5N2Y0NTZlNTczMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -34,11 +34,19 @@
     },
     {
       "id": "claim_3ec43036dbed42578e0123b6935cb136",
-      "statement": "The full test suite validates all 8 cadkit recipes through Gate 1 and tests end-to-end CLI new, fast-path edit, hybrid ComfyUI + manifold3d boolean pipelines, models, templates, and check --vision using mocked HTTP transports.",
+      "statement": "The 86-test suite validates all 8 cadkit recipes through Gate 1 and tests DecisionClient (Clef & Jev), OpenAICompatClient vision capability detection, Decision-to-coder fallback, proactive/reactive vision-unsupported warnings, hybrid ComfyUI + manifold3d boolean pipelines, models, templates, and check --vision using mocked HTTP transports.",
       "evidence": [
         {
-          "resource": "repo://tests/integration/test_cli_full.py#L1-L480",
-          "version": "repo-lines-v1:sha256:e71565c3a1654658c6f1de69d491a17a75f7d0f7140ca7cb4b72e22e4a776a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1Y2Q4ODNhZWVmY2Y0OTg5ZWE4ZDBmY2YxN2Q4ZDU3NWJhOTU3OTY3MjUxZGUzOTI1YTAxN2QxNWYyZmIwMmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MGQ2ZjVmOWNiNDM2NzkxMDVjZWM1YmUzZjYyZTY5NjRhMjUxN2IyMDE2ZjFlZWYwZWIwNzZlNWY2OGZlNDIyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/integration/test_cli_full.py#L1-L992",
+          "version": "repo-lines-v1:sha256:8c8b35e47b2d3934e78e8af1b20155427267ac22a713d302f995818e4cd6245b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTkyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1Y2Q4ODNhZWVmY2Y0OTg5ZWE4ZDBmY2YxN2Q4ZDU3NWJhOTU3OTY3MjUxZGUzOTI1YTAxN2QxNWYyZmIwMmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNTY1ZTBiYzZkNWI2NDdlNTliMmUzMzBmYjdkMjA4Y2UxNmQ0ZmRlYTczMDI5NGY2N2JhYjQ3ZDQ3ODUzY2U0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unit/test_config.py#L1-L193",
+          "version": "repo-lines-v1:sha256:d1b6f6faab2d70389a56cbb070ee144cb179f85a00a3e3703a291da7b358ee8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NzdkNTBkMTE5YmE4NjZjYzY0NzI1YjI2MTk3NzM3MzlhY2IzNDNjZDdlZWEyMDYwMmZhMjI1MzVmZTBjMjdmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2ZWVjYTdkOTc2OTQyM2FjODg2NTc5MGJlZjM1OWU0YjI5YThmMDE5OWMzYThhNjM5YjhmYmYwMmQ3MmU1YjdjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unit/test_llm.py#L1-L1008",
+          "version": "repo-lines-v1:sha256:da347f24f7252ab37f4341cc640f187bb772d43f85bdfb2b23357b2706c51f53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwOCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU4MjEyYTExNzE1OTdlYWIwMzcwOWY2ZTQ2Yjk4NzIyZjY2ODAyODg3MmZhZGVjMWQ0NTU4MzBiY2NjMjAyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRmZmRkODg5YTJmODJhOTUyNjg2NjQ4NzQ2ODA4YmFjNmZkMjE0ZTMwMDAyZDk2M2EzNGI3NzU5ZDE5MWQ0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://tests/unit/test_recipes.py#L1-L107",
@@ -49,6 +57,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T16:19:35.130Z"
   }
 }

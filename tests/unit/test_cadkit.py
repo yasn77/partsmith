@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 import pytest
 import trimesh
 
 import partsmith.cadkit as ck
+import partsmith.cadkit.viewer as viewer_mod
 from partsmith.cadkit.types import CadKitError
 
 
@@ -109,3 +113,49 @@ def test_hybrid_mesh_import_and_manifold_boolean(tmp_path: Path) -> None:
     m = combined.to_trimesh()
     assert m.is_watertight
     assert m.is_volume
+
+
+def test_push_to_viewer_prefers_ocp_viewer_and_passes_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asm = ck.assemble(ck.box("base_plate", 20.0, 20.0, 5.0), name="viewer_test")
+    calls: dict[str, Any] = {}
+
+    fake_ocp_viewer = ModuleType("ocp_viewer")
+    fake_ocp_vscode = ModuleType("ocp_vscode")
+
+    def set_port_viewer(port: int, host: str = "127.0.0.1") -> None:
+        calls["viewer_set_port"] = (port, host)
+
+    def show_viewer(*objs: Any, **kwargs: Any) -> None:
+        calls["viewer_show"] = (len(objs), kwargs)
+
+    def set_port_vscode(port: int) -> None:
+        calls["vscode_set_port"] = port
+
+    def show_vscode(*objs: Any, **kwargs: Any) -> None:
+        calls["vscode_show"] = (len(objs), kwargs)
+
+    fake_ocp_viewer.set_port = set_port_viewer  # type: ignore[attr-defined]
+    fake_ocp_viewer.show = show_viewer  # type: ignore[attr-defined]
+    fake_ocp_vscode.set_port = set_port_vscode  # type: ignore[attr-defined]
+    fake_ocp_vscode.show = show_vscode  # type: ignore[attr-defined]
+
+    monkeypatch.setitem(sys.modules, "ocp_viewer", fake_ocp_viewer)
+    monkeypatch.setitem(sys.modules, "ocp_vscode", fake_ocp_vscode)
+    monkeypatch.setattr(viewer_mod, "_is_port_open", lambda host, port, timeout_s=0.3: True)
+
+    status = viewer_mod.push_to_viewer(asm, host="100.114.237.4", port=3939)
+    assert status.pushed is True
+    assert status.reason == "ok"
+    assert status.url == "http://100.114.237.4:3939"
+    assert calls["viewer_set_port"] == (3939, "100.114.237.4")
+    assert calls["viewer_show"][0] == 1
+    assert calls["viewer_show"][1]["names"] == ["base_plate"]
+    assert len(calls["viewer_show"][1]["colors"]) == 1
+    assert "vscode_set_port" not in calls
+
+    monkeypatch.setattr(viewer_mod, "_is_port_open", lambda host, port, timeout_s=0.3: False)
+    offline = viewer_mod.push_to_viewer(asm, host="100.114.237.4", port=3939)
+    assert offline.pushed is False
+    assert "100.114.237.4:3939" in offline.reason

@@ -2,17 +2,37 @@
 
 from __future__ import annotations
 
+import base64
 import mimetypes
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 import httpx
 
 
 class ComfyError(Exception):
     """Raised when ComfyUI communication, validation, or execution fails."""
+
+
+def _build_comfy_auth_headers(api_key: str, auth_type: str) -> dict[str, str]:
+    """Build HTTP authentication headers for ComfyUI endpoints."""
+    token = api_key.strip()
+    if not token:
+        return {}
+    mode = auth_type.strip().lower()
+    if mode == "bearer":
+        return {"Authorization": f"Bearer {token}"}
+    if mode == "x-api-key":
+        return {"X-API-Key": token}
+    if mode == "basic":
+        encoded = base64.b64encode(token.encode("utf-8")).decode("ascii")
+        return {"Authorization": f"Basic {encoded}"}
+    raise ValueError(
+        f"Unsupported ComfyUI auth_type: {auth_type!r}. "
+        "Expected 'bearer', 'x-api-key', or 'basic'."
+    )
 
 
 class ComfyClient:
@@ -24,12 +44,18 @@ class ComfyClient:
         timeout_s: float = 300.0,
         poll_interval_s: float = 0.5,
         transport: httpx.BaseTransport | None = None,
+        *,
+        api_key: str = "",
+        auth_type: Literal["bearer", "x-api-key", "basic"] = "bearer",
+        org_api_key: str = "",
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
         self.poll_interval_s = poll_interval_s
+        self._org_api_key = org_api_key.strip()
         self._client = httpx.Client(
             base_url=self.base_url,
+            headers=_build_comfy_auth_headers(api_key, auth_type),
             timeout=timeout_s,
             transport=transport,
         )
@@ -85,18 +111,28 @@ class ComfyClient:
                 return "; ".join(parts)
         return str(data)[:300]
 
-    def is_reachable(self) -> bool:
-        """Return True if ComfyUI responds cleanly to /system_stats or /object_info."""
+    def check_health(self) -> tuple[bool, str | None]:
+        """Check ComfyUI endpoint reachability and auth, returning (ok, error_detail)."""
         try:
             resp = self._client.get("/system_stats")
             if 200 <= resp.status_code < 300:
-                return True
+                return True, None
             if resp.status_code == 404:
                 fallback = self._client.get("/object_info/CheckpointLoaderSimple")
-                return 200 <= fallback.status_code < 300
-            return False
-        except httpx.HTTPError:
-            return False
+                if 200 <= fallback.status_code < 300:
+                    return True, None
+                resp = fallback
+            if resp.status_code in (401, 403):
+                detail = self._extract_error_detail(resp)
+                return False, f"HTTP {resp.status_code}: authentication failed ({detail})"
+            return False, f"HTTP {resp.status_code}: {self._extract_error_detail(resp)}"
+        except httpx.HTTPError as exc:
+            return False, str(exc)
+
+    def is_reachable(self) -> bool:
+        """Return True if ComfyUI responds cleanly to /system_stats or /object_info."""
+        ok, _ = self.check_health()
+        return ok
 
     def get_object_info(self, node_class: str) -> dict[str, Any]:
         """Fetch ComfyUI node metadata from GET /object_info/{node_class}."""
@@ -156,10 +192,12 @@ class ComfyClient:
 
     def queue_prompt(self, workflow: dict[str, Any], client_id: str | None = None) -> str:
         """Submit a ComfyUI API workflow graph to POST /prompt and return prompt_id."""
-        payload = {
+        payload: dict[str, Any] = {
             "prompt": workflow,
             "client_id": client_id or uuid.uuid4().hex,
         }
+        if self._org_api_key:
+            payload["extra_data"] = {"api_key_comfy_org": self._org_api_key}
         data = self._request_json("POST", "/prompt", json=payload)
         if data.get("error"):
             raise ComfyError(f"ComfyUI rejected prompt: {data['error']}")

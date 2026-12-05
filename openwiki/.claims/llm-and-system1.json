@@ -1,32 +1,40 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6193e7dc5f0d2cd1f4f6e341370fc46b6ec609e0451cce4e15e7d5f268446a1a",
+  "pageVersion": "sha256:ad944a465170b5409f28045e8b1cb10d526b81eec83bb061d6a940d55c70b32b",
   "claims": [
     {
       "id": "claim_9a684262046b42c79ffba7905902e962",
-      "statement": "OpenAICompatClient enforces strict JSON schemas via response_format with automatic HTTP 400/422 fallback to json_object, supports base64 multimodal vision prompts, and validates against Pydantic schemas.",
+      "statement": "OpenAICompatClient supports keyless or Bearer-authenticated OpenAI endpoints with supports_vision metadata checks and vision-error matching, while DecisionClient queries OpenRouter /api/alpha/decisions (Clef/Jev) and TypeSafe System One endpoints with automatic image resizing/compression and Pydantic-validated noul/choice/score answers.",
       "evidence": [
         {
-          "resource": "repo://src/partsmith/llm/client.py#L1-L284",
-          "version": "repo-lines-v1:sha256:8c2ca9c59300d2d7a2a745f4448330c684ab3222b539fce94307acf061e52a1a:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYzJlNzQwZDdjZTE2MGJiZDZhZjAxMGZjNzdhNjBjMmRhNTljZTFmYjk0MWRmOGUwNGNjY2QzYTVmOGU0ODVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/partsmith/llm/client.py#L1-L365",
+          "version": "repo-lines-v1:sha256:19c958482c4b33fb0ad3a931260175564e81bb95231c1b0061998311b5d98c0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYzJlNzQwZDdjZTE2MGJiZDZhZjAxMGZjNzdhNjBjMmRhNTljZTFmYjk0MWRmOGUwNGNjY2QzYTVmOGU0ODVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://src/partsmith/llm/schemas.py#L1-L117",
-          "version": "repo-lines-v1:sha256:3eaf7e28ce95f5750c53b6d0a9fd72749c64f63c621004b72cc5e7adb78f565d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzJiNjllNmI5OTljN2NkZDA4NzdlOTIzYjc3MTM3MTA1MWZlYTc0YTQzNmMzMDE1NmM1N2MzNTg1ZTA2YjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkNzdmMzVmMTkxZjYzNTAzOTc1M2E3ZWQ2MTM5NzZhZDdhOTM0ZDgzNWQ5MTJjNTRlYzRlYzg3MDJmOTUyOWI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/partsmith/llm/decisions.py#L1-L391",
+          "version": "repo-lines-v1:sha256:4e2c2a31970f8ef791b9d54f642c7171ed3f7cbe9f65f9af8c93ccc2a6ef69df:eyJzZWxlY3RlZExpbmVDb3VudCI6MzkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OGZiZjllZDhmZjM2NmFiZDEzOGZhYzdkNDM4YWU5OTEyZGQ2NTEwNDY3Mzc5YWU4MGNjMWIwZDY4MGIxZDU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/partsmith/llm/schemas.py#L1-L126",
+          "version": "repo-lines-v1:sha256:989c0b3953e097a0bd188409d75c0bf84014f5ffcf6874e8ca48039c157471b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzJiNjllNmI5OTljN2NkZDA4NzdlOTIzYjc3MTM3MTA1MWZlYTc0YTQzNmMzMDE1NmM1N2MzNTg1ZTA2YjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkNzdmMzVmMTkxZjYzNTAzOTc1M2E3ZWQ2MTM5NzZhZDdhOTM0ZDgzNWQ5MTJjNTRlYzRlYzg3MDJmOTUyOWI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "claim_41b16858e26d42ac9ae4dd72c760b147",
-      "statement": "triage_failure fingerprints error and Gate 1 lint signatures to trip an immediate escalate circuit breaker on repeated failures, while critique_render evaluates color-coded 4-view PNGs via VisionVerdict.",
+      "statement": "router, triage, and vision_critic provide both Clef/Jev Decisions API adapters (route_design_decision, plan_edit_decision, select_comfy_params_decision, triage_failure_decision with circuit breaker and Clef-safe token ordering, critique_render_decision) and OpenAICompatClient fallback helpers.",
       "evidence": [
         {
-          "resource": "repo://src/partsmith/llm/triage.py#L63-L103",
-          "version": "repo-lines-v1:sha256:b6272144fec864fc8f25595ec67a51cc53607957af7b5167e4d37edb697899ee:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkM2QyNzgxMzg4MjAxMjkxNDFhNWQ3MjEzZWYyNmJjYTlkM2U2OGQxNTQ3YjI1MjljNWQ4YTI3NzEzZDFjNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODI5NjlkNjdlNDE5NjE0MTdlYTk5NDI0ZDNhYWJiYzFlMGZmNmIzOWVjMjFjMTE2MmVjM2VhOTliZTdmNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMDdiNjdjZmI3YjEzMWE1ZmNjYzgwNTY3Mzc3YTY5MzJmNzM5MTM3MjgwZDgyODU2ZDgxZGQ3OGMxYzdlZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/partsmith/llm/router.py#L1-L407",
+          "version": "repo-lines-v1:sha256:2097b35dfcb32ff81a94bd287255d2d65050c09a0690edae679d2bd5aac42f62:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiOGZhYWMwNjIxZGZmODgwMGQ5NjdmMjFlMmI0YmZhZjE2ZDUzODNiMmIxODk0MDk2Mjg1NWIxM2RkODNiYWM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ZTFkNThhNzEyMGUyNWQzOTcxMGQyM2Y2MGZmNmQyNjBlNjg3YTExYTRhNTdlNWRjYjg0MzI5ZmFiYjcyYzkxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://src/partsmith/llm/vision_critic.py#L1-L55",
-          "version": "repo-lines-v1:sha256:084be86ca9fd99d5fcf010e858816558560ef271b6a1c66f5082a6dee630b4b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNGM3NTk3ZjQ1MjY3OGY2MWJjNDRjMWQ4M2M2MjlmZTk0MmY1YmE4N2EwNWZmMDA2NzliNDA5NDU3ZWJjZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/partsmith/llm/triage.py#L1-L309",
+          "version": "repo-lines-v1:sha256:9899647667c3feb1abf8316d7cf62ef0d9c656738f3874c23d2a1ff758baf51f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MTAzNzIyMjAwZjU1ZmQ0ZjJlZWMyZDVjZmY0ZmRhZDEyOTU1ODU1ZTBkZTI5NTUxYWNjYzAxMTczOTg4N2ZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1YjgyOTY5ZDY3ZTQxOTYxNDE3ZWE5OTQyNGQzYWFiYmMxZTBmZjZiMzllYzIxYzExNjJlYzNlYTk5YmU3ZjY1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/partsmith/llm/vision_critic.py#L1-L250",
+          "version": "repo-lines-v1:sha256:a0a4343cc7508fdf2903a33f86ddf7cbb06b14939c07a89c0752daa21c3fcf9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMzRjNzU5N2Y0NTI2NzhmNjFiYzQ0YzFkODNjNjI5ZmU5NDJmNWJhODdhMDVmZjAwNjc5YjQwOTQ1N2ViY2U2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -39,10 +47,20 @@
           "version": "repo-lines-v1:sha256:eda71bf4bdeb65b413bb076ad260d30697e7af05eed247a62b5257d321c97c5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMmFhNzc5YjI3YWFmZTRlMGQyZmQxYWRkZDAyZmM3MTc1MmNkZWExODkzNTE2NDdlY2FjZTkxNjIwMjhiMmU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3ZDQxMDlkYmRjODgyMGQxN2UxYzA1MTM4M2ZlNjgyMzNiYTliMjliZjNhY2ViMDIyNjQyZTQ2OGNmMGIxNGM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_ba5c6a07d63a4428a1604728b46694cc",
+      "statement": "CADKIT_CHEATSHEET embeds micro-DSL signatures alongside explicit 2D-tuple sketch_extrude rules, local-origin rotate-first place() ordering, and add() vs cut() pocket/slot guidance across coder prompts.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/llm/coder.py#L10-L90",
+          "version": "repo-lines-v1:sha256:df6fb8b64a394953b0c185dcfa3d022896c0b0df4ec8f4dbcf32e1b7cf7283a2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MWNlNzJhNjNiYWM5OGQ0NmRjMjNjYmZlZDBjYmZlZDAwZTdhNDIxNDM1Y2YzOGY3ODc4YjNjMjA0MDk5NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNzZiY2ZlN2M4ZDdlZWM4NTVlMDE5NzJjOTUwYzIyZWJmMDg4Yjc0MzE4ZDQ1MTQwYzEwZWRjOGY0MzBjZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjY2M2Yzg4MDRiOGM2ZWY1YWNkNjNjNTliZmE3NDRkN2Y5OWFiZTZkZmNkZjE0YWJlYjQwYWI1YmQ3ZDg4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNDI3ODNiM2Y0MzZlZmNhZTlmZmNjYmJlYTJhYTFhODMzYTgyNTVmMmU1ODZjZTc2MDU2Y2JkMDkxYWUzMzYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T16:19:35.130Z"
   }
 }

@@ -14,8 +14,20 @@ from partsmith.cadkit.sandbox import execute_model_script, extract_params
 from partsmith.comfy import ComfyClient, ComfyError, ComfyTemplateRegistry
 from partsmith.config import load_config, load_printer_profile
 from partsmith.linter import lint_assembly_meshes
-from partsmith.llm import LLMError, OpenAICompatClient, critique_render
-from partsmith.pipeline import OrchestratorError, run_edit_pipeline, run_new_pipeline
+from partsmith.llm import (
+    DecisionClient,
+    DecisionError,
+    LLMError,
+    OpenAICompatClient,
+    model_supports_vision_from_metadata,
+)
+from partsmith.pipeline import (
+    OrchestratorError,
+    evaluate_gate2_vision,
+    resolve_decision_client,
+    run_edit_pipeline,
+    run_new_pipeline,
+)
 from partsmith.recipes import RecipeRetriever
 from partsmith.render import render_contact_sheet
 
@@ -92,6 +104,16 @@ def new(
         Path | None, typer.Option("--ref-image", help="Optional reference image for Image-to-3D.")
     ] = None,
     llm: Annotated[str | None, typer.Option("--llm", help="Coder LLM model override.")] = None,
+    decision_llm: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-llm",
+            help=(
+                "Dedicated Decision API model override "
+                "(e.g., cloudflare/clef, typesafe/jev-1.14)."
+            ),
+        ),
+    ] = None,
     triage_llm: Annotated[
         str | None, typer.Option("--triage-llm", help="System-1 router/triage model override.")
     ] = None,
@@ -125,6 +147,7 @@ def new(
             printer_profile=printer_profile,
             ref_image=ref_image,
             llm_model=llm,
+            decision_model=decision_llm,
             triage_model=triage_llm,
             vision_model=vision_llm,
             comfy_template=comfy,
@@ -149,6 +172,16 @@ def edit(
         str, typer.Option("--instruction", help="Concrete engineering edit instruction.")
     ],
     llm: Annotated[str | None, typer.Option("--llm", help="Coder LLM model override.")] = None,
+    decision_llm: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-llm",
+            help=(
+                "Dedicated Decision API model override "
+                "(e.g., cloudflare/clef, typesafe/jev-1.14)."
+            ),
+        ),
+    ] = None,
     triage_llm: Annotated[
         str | None, typer.Option("--triage-llm", help="System-1 edit/triage model override.")
     ] = None,
@@ -178,6 +211,7 @@ def edit(
             cfg=cfg,
             printer_profile=printer_profile,
             llm_model=llm,
+            decision_model=decision_llm,
             triage_model=triage_llm,
             vision_model=vision_llm,
             no_vision=no_vision,
@@ -260,7 +294,7 @@ def build(
     except Exception:
         params = {}
 
-    if cfg.models.vision_model:
+    if cfg.models.vision_model or cfg.models.decision_model or cfg.models.coder_model:
         vision_info = {
             "status": "skipped",
             "reason": "Run `partsmith check --vision` or `new`/`edit` to invoke Gate 2.",
@@ -268,7 +302,7 @@ def build(
     else:
         vision_info = {
             "status": "skipped",
-            "reason": "vision_model is unset; Gate 2 skipped.",
+            "reason": "No vision, decision, or coder model configured; Gate 2 skipped.",
         }
 
     manifest: dict[str, Any] = {
@@ -310,6 +344,16 @@ def check(
     vision: Annotated[
         bool, typer.Option("--vision", help="Run Gate 2 Vision Critic when configured.")
     ] = False,
+    decision_llm: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-llm",
+            help=(
+                "Dedicated Decision API model override "
+                "(e.g., cloudflare/clef, typesafe/jev-1.14)."
+            ),
+        ),
+    ] = None,
     vision_llm: Annotated[
         str | None, typer.Option("--vision-llm", help="Gate 2 Vision Critic model override.")
     ] = None,
@@ -349,8 +393,14 @@ def check(
     status = "ok" if lint_report.passed else "lint_failed"
 
     effective_vision_model = vision_llm or cfg.models.vision_model
+    effective_decision_model = (
+        decision_llm if decision_llm is not None else cfg.models.decision_model
+    ).strip()
+    has_any_checker = bool(
+        effective_vision_model or effective_decision_model or cfg.models.coder_model
+    )
     if not vision:
-        if effective_vision_model:
+        if has_any_checker:
             vision_info: dict[str, Any] = {
                 "status": "skipped",
                 "reason": "Pass --vision to run Gate 2 Vision Critic during check.",
@@ -358,13 +408,8 @@ def check(
         else:
             vision_info = {
                 "status": "skipped",
-                "reason": "vision_model is unset; Gate 2 skipped.",
+                "reason": "No vision, decision, or coder model configured; Gate 2 skipped.",
             }
-    elif not effective_vision_model:
-        vision_info = {
-            "status": "skipped",
-            "reason": "vision_model is unset; Gate 2 skipped.",
-        }
     elif not lint_report.passed:
         vision_info = {
             "status": "skipped",
@@ -376,34 +421,61 @@ def check(
             render_contact_sheet(part_meshes, part_colors or None, preview_png)
         spec_text = spec or ""
         spec_path = project_dir / "spec.json"
-        if not spec_text and spec_path.is_file():
-            spec_text = str(json.loads(spec_path.read_text(encoding="utf-8")).get("spec") or "")
+        pipeline_kind = "parametric"
+        if spec_path.is_file():
+            spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+            if not spec_text:
+                spec_text = str(spec_data.get("spec") or "")
+            p_raw = spec_data.get("pipeline")
+            if p_raw in ("parametric", "organic_comfy", "hybrid"):
+                pipeline_kind = p_raw
         if not spec_text:
             spec_text = f"3D printable part workspace: {project_dir.name}"
 
         try:
-            vision_cli = OpenAICompatClient(
-                base_url=cfg.endpoints.effective_vision_base_url(),
-                api_key=cfg.endpoints.llm_api_key,
+            vision_cli = (
+                OpenAICompatClient(
+                    base_url=cfg.endpoints.effective_vision_base_url(),
+                    api_key=cfg.endpoints.effective_vision_api_key(),
+                    timeout_s=float(cfg.retries.llm_timeout_s),
+                )
+                if effective_vision_model
+                else None
             )
-            verdict = critique_render(
-                vision_cli,
-                effective_vision_model,
-                spec_text,
-                preview_png,
-                list(part_meshes.keys()),
+            dec_m, dec_cli = resolve_decision_client(
+                cfg,
+                decision_model=decision_llm,
+                fallback_model=cfg.models.coder_model,
+                warn_fn=_stderr,
+            )
+            fallback_m = cfg.models.coder_model
+            fallback_cli = (
+                OpenAICompatClient(
+                    base_url=cfg.endpoints.llm_base_url,
+                    api_key=cfg.endpoints.effective_llm_api_key(),
+                    timeout_s=float(cfg.retries.llm_timeout_s),
+                )
+                if fallback_m
+                else None
+            )
+            verdict, vision_info, _ = evaluate_gate2_vision(
+                spec_text=spec_text,
+                preview_path=preview_png,
+                part_names=list(part_meshes.keys()),
                 lint_summary=lint_report.model_dump(),
+                pipeline_kind=pipeline_kind,
+                no_vision=False,
+                vision_cli=vision_cli,
+                vision_model=effective_vision_model,
+                decision_cli=dec_cli,
+                decision_model=dec_m,
+                fallback_cli=fallback_cli,
+                fallback_model=fallback_m,
+                warn_fn=_stderr,
             )
-            vision_info = {
-                "status": "evaluated",
-                "matches_spec": verdict.matches_spec,
-                "action": verdict.action,
-                "summary": verdict.summary,
-                "issues": [issue.model_dump() for issue in verdict.issues],
-            }
-            if not verdict.matches_spec and verdict.action != "pass":
+            if verdict is not None and not verdict.matches_spec and verdict.action != "pass":
                 status = "escalated" if verdict.action == "escalate" else "vision_failed"
-        except LLMError as exc:
+        except (LLMError, DecisionError, ValueError) as exc:
             _emit_json({"status": "error", "error": f"Gate 2 Vision Critic failed: {exc}"})
             raise typer.Exit(code=1) from exc
 
@@ -459,11 +531,14 @@ def models(
     llm_url: Annotated[
         str | None, typer.Option("--llm-url", help="Override OpenAI LLM base URL.")
     ] = None,
+    decision_url: Annotated[
+        str | None, typer.Option("--decision-url", help="Override OpenRouter/Decisions API URL.")
+    ] = None,
     comfy_url: Annotated[
         str | None, typer.Option("--comfy-url", help="Override ComfyUI server URL.")
     ] = None,
 ) -> None:
-    """Query configured OpenAI LLM endpoint and ComfyUI /object_info for available models."""
+    """Query configured LLM, Decision API, and ComfyUI /object_info endpoints for models."""
     try:
         cfg = load_config(config)
     except Exception as exc:
@@ -471,53 +546,173 @@ def models(
         raise typer.Exit(code=1) from exc
 
     target_llm_url = llm_url or cfg.endpoints.llm_base_url
+    target_dec_url = decision_url or cfg.endpoints.decision_base_url
     target_comfy_url = comfy_url or cfg.endpoints.comfy_url
 
-    llm_cli = OpenAICompatClient(base_url=target_llm_url, api_key=cfg.endpoints.llm_api_key)
     try:
-        llm_models = llm_cli.list_models()
+        llm_api_key = cfg.endpoints.effective_llm_api_key()
+    except ValueError as exc:
         llm_info: dict[str, Any] = {
             "base_url": target_llm_url,
-            "reachable": True,
-            "models": llm_models,
-        }
-    except LLMError as exc:
-        llm_info = {
-            "base_url": target_llm_url,
             "reachable": False,
+            "auth_configured": False,
             "models": [],
+            "vision_models": [],
             "error": str(exc),
         }
+    else:
+        llm_cli = OpenAICompatClient(base_url=target_llm_url, api_key=llm_api_key)
+        try:
+            llm_meta = llm_cli.list_models_metadata()
+            llm_models = [str(item["id"]) for item in llm_meta if "id" in item]
+            llm_vision_models = [
+                str(item["id"])
+                for item in llm_meta
+                if "id" in item and model_supports_vision_from_metadata(item) is True
+            ]
+            llm_info = {
+                "base_url": target_llm_url,
+                "reachable": True,
+                "auth_configured": bool(llm_api_key),
+                "models": llm_models,
+                "vision_models": llm_vision_models,
+            }
+        except LLMError as exc:
+            llm_info = {
+                "base_url": target_llm_url,
+                "reachable": False,
+                "auth_configured": bool(llm_api_key),
+                "models": [],
+                "vision_models": [],
+                "error": str(exc),
+            }
 
-    comfy_cli = ComfyClient(base_url=target_comfy_url, timeout_s=10.0)
+    configured_dec_model = cfg.models.decision_model.strip()
+    probe_decision = bool(
+        configured_dec_model
+        or decision_url
+        or cfg.endpoints.decision_api_key.strip()
+        or cfg.endpoints.decision_api_key_env.strip()
+    )
+    if not probe_decision:
+        decision_info: dict[str, Any] = {
+            "base_url": target_dec_url,
+            "configured_model": "",
+            "configured": False,
+            "auth_configured": False,
+            "reachable": None,
+            "models": [],
+        }
+    else:
+        try:
+            dec_api_key = cfg.endpoints.effective_decision_api_key()
+        except ValueError as exc:
+            decision_info = {
+                "base_url": target_dec_url,
+                "configured_model": configured_dec_model,
+                "configured": True,
+                "auth_configured": False,
+                "reachable": False,
+                "vision_supported": None,
+                "models": [],
+                "error": str(exc),
+            }
+        else:
+            dec_cli = DecisionClient(
+                base_url=target_dec_url,
+                api_key=dec_api_key,
+                timeout_s=10.0,
+            )
+            vision_supported: bool | None = None
+            dec_models: list[str] = []
+            dec_error: str | None = None
+            dec_reachable = False
+            try:
+                dec_meta = dec_cli.list_models_metadata()
+                dec_reachable = True
+                dec_models = [str(item["id"]) for item in dec_meta if "id" in item]
+                if configured_dec_model:
+                    for item in dec_meta:
+                        if str(item.get("id", "")).strip() == configured_dec_model:
+                            vision_supported = model_supports_vision_from_metadata(item)
+                            break
+            except DecisionError as exc:
+                dec_error = str(exc)
+
+            if cfg.endpoints.decision_requires_auth() and not dec_api_key and dec_error is None:
+                dec_error = (
+                    "No Decision API key configured; runtime will fall back to coder_model."
+                )
+
+            decision_info = {
+                "base_url": target_dec_url,
+                "configured_model": configured_dec_model,
+                "configured": True,
+                "auth_configured": bool(dec_api_key),
+                "reachable": dec_reachable,
+                "vision_supported": vision_supported,
+                "models": dec_models,
+            }
+            if dec_error is not None:
+                decision_info["error"] = dec_error
+
     registry = ComfyTemplateRegistry()
     loader_queries: set[tuple[str, str]] = {("CheckpointLoaderSimple", "ckpt_name")}
     for tpl in registry.list_templates():
         if tpl.model_loader_node and tpl.model_input_field:
             loader_queries.add((tpl.model_loader_node, tpl.model_input_field))
 
-    comfy_reachable = comfy_cli.is_reachable()
-    checkpoints: dict[str, list[str]] = {}
-    if comfy_reachable:
-        for node_cls, field in sorted(loader_queries):
-            try:
-                checkpoints[f"{node_cls}.{field}"] = comfy_cli.list_checkpoints(
-                    node_class=node_cls, input_field=field
-                )
-            except ComfyError:
-                checkpoints[f"{node_cls}.{field}"] = []
+    try:
+        comfy_api_key = cfg.endpoints.effective_comfy_api_key()
+        comfy_org_api_key = cfg.endpoints.effective_comfy_org_api_key()
+    except ValueError as exc:
+        comfy_info: dict[str, Any] = {
+            "base_url": target_comfy_url,
+            "reachable": False,
+            "auth_configured": False,
+            "auth_type": cfg.endpoints.comfy_auth_type,
+            "org_api_key_configured": False,
+            "checkpoints": {},
+            "error": str(exc),
+        }
+    else:
+        comfy_cli = ComfyClient(
+            base_url=target_comfy_url,
+            timeout_s=10.0,
+            api_key=comfy_api_key,
+            auth_type=cfg.endpoints.comfy_auth_type,
+            org_api_key=comfy_org_api_key,
+        )
+        comfy_reachable, comfy_error = comfy_cli.check_health()
+        checkpoints: dict[str, list[str]] = {}
+        if comfy_reachable:
+            for node_cls, field in sorted(loader_queries):
+                try:
+                    checkpoints[f"{node_cls}.{field}"] = comfy_cli.list_checkpoints(
+                        node_class=node_cls, input_field=field
+                    )
+                except ComfyError:
+                    checkpoints[f"{node_cls}.{field}"] = []
+        comfy_info = {
+            "base_url": target_comfy_url,
+            "reachable": comfy_reachable,
+            "auth_configured": bool(comfy_api_key),
+            "auth_type": cfg.endpoints.comfy_auth_type,
+            "org_api_key_configured": bool(comfy_org_api_key),
+            "checkpoints": checkpoints,
+        }
+        if comfy_error is not None:
+            comfy_info["error"] = comfy_error
 
     _emit_json(
         {
             "status": "ok",
             "llm": llm_info,
-            "comfy": {
-                "base_url": target_comfy_url,
-                "reachable": comfy_reachable,
-                "checkpoints": checkpoints,
-            },
+            "decision": decision_info,
+            "comfy": comfy_info,
             "configured_slots": {
                 "coder_model": cfg.models.coder_model,
+                "decision_model": cfg.models.decision_model,
                 "triage_model": cfg.models.triage_model,
                 "vision_model": cfg.models.vision_model,
             },

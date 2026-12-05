@@ -4,7 +4,7 @@ title: "ComfyUI Modular 3D Pipeline"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-04T22:22:27.837Z
+    at: 2026-12-05T00:05:25.517Z
 sources:
   - id: openwiki-source-bc5dbb25ab12869dcf51b209
     resource: repo://src/partsmith/comfy/client.py
@@ -14,7 +14,7 @@ sources:
     resource: repo://src/partsmith/comfy/registry.py
   - id: openwiki-source-2f02a9aec92fea0124c8439d
     resource: repo://templates/comfy/README.md
-generated: { by: "antigravity", at: "2026-12-04T22:22:27.837Z" }
+generated: { by: "antigravity", at: "2026-12-05T00:05:25.517Z" }
 ---
 
 # ComfyUI Modular 3D Pipeline
@@ -36,7 +36,7 @@ Because local 3D diffusion models (Hunyuan3D 2.1, TRELLIS.2 Int8) are Image-to-3
 ## Components
 
 - **`ComfyTemplateRegistry` (`src/partsmith/comfy/registry.py`):** Loads `<name>.json` + `<name>.meta.json` pairs from `templates/comfy/`, validates output nodes and parameter bindings (`[node_id, input_key]`), and renders deep-copied workflows via `render_workflow(name, params)`.
-- **`ComfyClient` (`src/partsmith/comfy/client.py`):** Wraps ComfyUI's REST routes (`GET /system_stats`, `GET /object_info/{node_class}`, `POST /upload/image`, `POST /prompt`, polling `GET /history/{prompt_id}`, `GET /view`, and `POST /free`).
+- **`ComfyClient` (`src/partsmith/comfy/client.py`):** Wraps ComfyUI's REST routes (`GET /system_stats`, `GET /object_info/{node_class}`, `POST /upload/image`, `POST /prompt`, polling `GET /history/{prompt_id}`, `GET /view`, and `POST /free`). Supports keyless local servers as well as authenticated remote/cloud endpoints via `api_key` + `auth_type` (`"bearer"`, `"x-api-key"`, or `"basic"`), optional `org_api_key` injected as `extra_data.api_key_comfy_org` in `POST /prompt`, and `check_health()` diagnostics for HTTP 401/403 authentication failures.
 - **`run_modular_3d_pipeline` (`src/partsmith/comfy/pipeline.py`):** Coordinates Stage 1 -> `/free` -> optional Stage 1b -> `/free` -> Stage 2 -> `/free`, extracting output items (`images`/`3d`/`meshes`/`mesh`/`files`) and returning `ComfyStageResult`.
 - **Hybrid CAD Integration:** For `organic_comfy` routes, the orchestrator wraps the downloaded mesh with `cadkit.import_mesh`; for `hybrid` routes, the coder integrates it with parametric mounts using `cadkit.mesh_boolean` (`manifold3d`).
 

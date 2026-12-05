@@ -24,7 +24,7 @@ CADKIT_CHEATSHEET = """\
 # - cone(name: str, r1: float, r2: float, h: float) -> CadPart
 # - sphere(name: str, r: float) -> CadPart
 # - sketch_extrude(name: str, points: Sequence[tuple[float, float]], h: float) -> CadPart
-#     Extrudes closed 2D polygon [(x, y), ...] upward along +Z from z = 0 to z = h.
+#     Extrudes closed 2D [(x, y), ...] tuples only (no Z) upward along +Z from z = 0 to z = h.
 # - revolve(name: str, profile_points: Sequence[tuple[float, float]],
 #           angle: float = 360.0) -> CadPart
 #     Revolves 2D [(r, z), ...] profile (r >= 0) around Z axis.
@@ -54,7 +54,7 @@ CADKIT_CHEATSHEET = """\
 # PLACEMENT, PATTERNS & BOOLEANS:
 # - place(part: CadPart, x: float = 0.0, y: float = 0.0, z: float = 0.0,
 #         rx: float = 0.0, ry: float = 0.0, rz: float = 0.0) -> CadPart
-#     Translates and rotates (Euler XYZ degrees), preserving part.name.
+#     Rotates around local (0, 0, 0) FIRST, then translates to (x, y, z) (Euler XYZ deg).
 #     Use part.bounds, part.size, part.center to stack parts flush without floating gaps!
 # - mirror(part: CadPart, plane: str = "YZ", offset: float = 0.0,
 #          name: str | None = None) -> CadPart
@@ -63,7 +63,9 @@ CADKIT_CHEATSHEET = """\
 # - pattern_polar(part: CadPart, count: int = 4, radius: float = 10.0,
 #                 axis: str = "Z", start_angle: float = 0.0) -> list[CadPart]
 # - add(a: CadPart, b: CadPart | Sequence[CadPart], name: str | None = None) -> CadPart
+#     Unions/joins solids a and b together.
 # - cut(a: CadPart, b: CadPart | Sequence[CadPart], name: str | None = None) -> CadPart
+#     Subtracts b from a (ALWAYS use cut(), never add(), for pockets, bores, and slots).
 # - intersect(a: CadPart, b: CadPart | Sequence[CadPart], name: str | None = None) -> CadPart
 # - assemble(*parts: CadPart | Sequence[CadPart], name: str = "assembly") -> CadAssembly
 #

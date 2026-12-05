@@ -20,8 +20,64 @@ _PY_FENCE_RE = re.compile(r"```(?:python|py)[ \t]*\r?\n(.*?)```", re.DOTALL | re
 _ANY_FENCE_RE = re.compile(r"```(?:[a-zA-Z0-9_+-]*)[ \t]*\r?\n?(.*?)```", re.DOTALL)
 
 
+_VISION_UNSUPPORTED_PHRASES = (
+    "image input is not supported",
+    "mmproj",
+    "does not support vision",
+    "does not support image",
+    "not support image input",
+    "no endpoints found that support image",
+    "image_url is only supported",
+    "image_url is not supported",
+    "not a multimodal",
+    "multimodal input is not supported",
+    "vision is not supported",
+    "vision not supported",
+    "text-only model",
+    "cannot read image",
+)
+
+
 class LLMError(Exception):
     """Raised on OpenAI-compatible HTTP failures or malformed/unparseable responses."""
+
+
+def model_supports_vision_from_metadata(entry: dict[str, Any]) -> bool | None:
+    """Inspect a /models catalog entry and return True/False if vision support is declared."""
+    if not isinstance(entry, dict):
+        return None
+    caps = entry.get("capabilities")
+    if isinstance(caps, dict) and isinstance(caps.get("vision"), bool):
+        return caps["vision"]
+
+    arch = entry.get("architecture")
+    if isinstance(arch, dict):
+        arch_mods = arch.get("input_modalities")
+        if isinstance(arch_mods, list) and arch_mods:
+            return any(str(m).strip().lower() == "image" for m in arch_mods)
+        modality = arch.get("modality")
+        if isinstance(modality, str) and "->" in modality:
+            lhs = modality.split("->", 1)[0].lower()
+            parts = [tok.strip() for tok in lhs.split("+") if tok.strip()]
+            if parts:
+                return "image" in parts
+
+    top_mods = entry.get("input_modalities")
+    if isinstance(top_mods, list) and top_mods:
+        return any(str(m).strip().lower() == "image" for m in top_mods)
+    return None
+
+
+def is_vision_unsupported_error(exc: Exception) -> bool:
+    """Return True if an exception indicates the active model or server lacks vision support."""
+    msg = str(exc).lower()
+    if any(phrase in msg for phrase in _VISION_UNSUPPORTED_PHRASES):
+        return True
+    if "unsupported content type" in msg and "image" in msg:
+        return True
+    if "image_url" in msg and any(tok in msg for tok in ("rejected", "400", "unsupported")):
+        return True
+    return False
 
 
 def _strip_think_blocks(text: str) -> str:
@@ -114,7 +170,7 @@ class OpenAICompatClient:
     def __init__(
         self,
         base_url: str,
-        api_key: str = "local",
+        api_key: str = "",
         timeout_s: float = 120.0,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
@@ -122,9 +178,14 @@ class OpenAICompatClient:
         if not normalized:
             raise LLMError("OpenAI-compatible base_url must not be empty.")
         self.base_url = normalized
+        self._models_meta_cache: list[dict[str, Any]] | None = None
+        headers: dict[str, str] = {}
+        token = api_key.strip()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         self._client = httpx.Client(
             base_url=self.base_url,
-            headers={"Authorization": f"Bearer {api_key}"},
+            headers=headers,
             timeout=timeout_s,
             transport=transport,
         )
@@ -160,13 +221,33 @@ class OpenAICompatClient:
             raise LLMError(f"Expected JSON object from {self.base_url}{path}, got {type(data)}.")
         return data
 
-    def list_models(self) -> list[str]:
-        """List available model identifiers from GET /models."""
+    def list_models_metadata(self) -> list[dict[str, Any]]:
+        """List raw model metadata entries returned by GET /models."""
         data = self._request_json("GET", "/models")
         models = data.get("data")
         if not isinstance(models, list):
             raise LLMError("GET /models response missing 'data' list.")
-        return [str(item["id"]) for item in models if isinstance(item, dict) and "id" in item]
+        return [item for item in models if isinstance(item, dict)]
+
+    def list_models(self) -> list[str]:
+        """List available model identifiers from GET /models."""
+        return [str(item["id"]) for item in self.list_models_metadata() if "id" in item]
+
+    def supports_vision(self, model: str) -> bool | None:
+        """Return True/False if /models metadata declares vision support for model, else None."""
+        target = model.strip()
+        if not target:
+            return None
+        if self._models_meta_cache is None:
+            try:
+                self._models_meta_cache = self.list_models_metadata()
+            except (LLMError, ValueError):
+                self._models_meta_cache = []
+                return None
+        for entry in self._models_meta_cache:
+            if str(entry.get("id", "")).strip() == target:
+                return model_supports_vision_from_metadata(entry)
+        return None
 
     def chat_text(
         self,

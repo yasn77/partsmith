@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ff73fd5efdb59ebadb4b9eee3458a5ec1a3d1c36f51687d155e821f965e14ad3",
+  "pageVersion": "sha256:aa054a3471c26348d1f140a71a52a1f845a2dbffd0d5d6567ca2729ca9581ff6",
   "claims": [
     {
       "id": "claim_7b356997a8b04d34a9a34ccd3b08d7d1",
-      "statement": "partsmith integrates parametric CAD (cadkit on build123d), modular ComfyUI 3D stages, deterministic Gate 1 math linting, and Gate 2 Vision critique behind a local CLI with JSON output on stdout.",
+      "statement": "partsmith integrates parametric CAD (cadkit on build123d), modular ComfyUI 3D stages, deterministic Gate 1 math linting, dedicated Clef/Jev System-1 decision models with automatic coder_model fallback, and Gate 2 Vision critique (disabling gracefully with a warning when vision is unsupported) behind a local CLI with JSON output on stdout.",
       "evidence": [
         {
           "resource": "repo://ARCHITECTURE.md#L1-L65",
           "version": "repo-lines-v1:sha256:62c0f498df1060522814c9962448a09ef27bdb1f0b3f8b2e209d4cde3fd22800:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMzUzZDE1Nzc0ZjE1MDdmNjIyOGE5OTBkMjZiMmMwZDA1MWIyMzc2MjRiZWI5ZTQ4Y2E5ODA0MzJkODk4MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNTRjZWUxYjQyMThkOWE1YTNjMDY2ZGMzZDAzMzZiODIwZWQ3ZTM3ZTk2YTliY2QyMjU5MWQ2OTgwMDM2Y2YifQ"
         },
         {
-          "resource": "repo://src/partsmith/pipeline/orchestrator.py#L1-L400",
-          "version": "repo-lines-v1:sha256:f6057a040f5d09462ad0a154cea1eced3a75875538b7a3e8ba9ab51c8781bc73:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZmNhZTMxMmRjNWM2ZmE0NDEwODQ3NDdkODQ3ODJkN2Y5YjdmYjgzZWNiNGQyNjUyOGIxZGE4NGEzYTg3ODdmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMjJmMmE1ZjEwY2ZlMGI2MDMxNTYyOTAzZWYzMTE4ZmQ5YzkzZGU4OWQzNjIyY2VkYjZkZGZhZjc0ZDU3MDQ3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NGNjZjEzN2EzMDJmNjdiNjA3MzczYzNlNWRkYmJmY2Q1OWZhODE3YjdjMGZjZmIyNzEwZmQ2ZDNkMzBjY2MxIn0"
+          "resource": "repo://src/partsmith/pipeline/orchestrator.py#L200-L520",
+          "version": "repo-lines-v1:sha256:c04379bd71ef54dbbf9a3ed58ff382ce3e7098bb43d6e9465eae31395feec2c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YjE0OGZmZDg2NTEwYzE4MTRhM2Y4NzQwYjVhMjZmOGI2MWZhNjBmNWIzNGM5ZWQ3ZDJkZTRhMTM4Yzk4NThjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZmQxZDQ1NjBhZDgyODdmYjk5M2EzZjAxMWRmY2M2ZTFiZWQxZmYzODA0MzhiNzE1YzRiMjk1MzllYWQ5NGExIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZmFhODhiYmNkZmUzMTU0N2YxNDFkMWMyMjFmNWRmMzQ4NWMwOWE5MjYwNWE5ZTc3MDIxOTY0Yzc5NDliOWZkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwMDFmMDdiNjZlNjhkYWRlODVjNjQ3OGY3OTljOWIyZmIzOGFhNWRmZTFhOTUzNjA4YmI0ODY4N2FiODg1ZTgwIn0"
         }
       ]
     },
@@ -39,6 +39,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T16:19:35.130Z"
   }
 }

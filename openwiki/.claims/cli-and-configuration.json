@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a8e0c6d0352db24ad35543d43ad576793c6c7cd84daff0e5d2a27bce6df98c24",
+  "pageVersion": "sha256:5f604e22dd80719c35091078007c6ba6172dead82e1ea631c0bc47d0e6acb947",
   "claims": [
     {
       "id": "claim_1b4392257aeb4f5fbb41bf422738d1b2",
-      "statement": "partsmith CLI exposes new, edit, build, check, inspect, models, and templates commands emitting JSON on stdout and diagnostics on stderr, returning exit code 0 on pass, 2 on Gate 1/2 failure or escalation, and 1 on fatal errors.",
+      "statement": "partsmith CLI exposes new, edit, build, check, inspect, models, and templates commands supporting --decision-llm and --decision-url overrides, emitting JSON on stdout and diagnostics on stderr, returning exit code 0 on pass (including when vision checks are warned and disabled), 2 on Gate 1/2 failure or escalation, and 1 on fatal errors.",
       "evidence": [
         {
-          "resource": "repo://src/partsmith/cli.py#L77-L560",
-          "version": "repo-lines-v1:sha256:a34b02c2d81d5a867cbda16c3b0e1a4a1d8fac69c670fdac58de0fc8fafa6cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOTU5YmQ0OWU3Y2NkYTZiMGMzZDVjYTU0MzE1OGU2OGMyMjQ4ODM5MzZmYTRjNTYzNWJjZmY4YWRlNzViMWY1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/partsmith/cli.py#L90-L755",
+          "version": "repo-lines-v1:sha256:8d7eda19498571ae99954991eb0c5d2a7204a5d675db54c050ec6b0d1e6f1be6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhODBlYmY4ZDQwMDFkYmY2NTMzZDgzOTIxMjAwZGUxNjlhZWZiM2Q5ZWY3NDU3MTZmZmRmNDI0OGQ2MDQyYjBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZDNhMGI2ZDVkMTQzMDBhNzFmYjJhMmVjOGEzYjRhOGU2OGQ3Y2UxOTkwYTYzOTZlYzRiYzFlNWEzNTM0MmJlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "claim_0cbe4ced8d134dfda3e60c579756da0f",
-      "statement": "load_config merges built-in defaults, repo configs/default.toml, user config, an explicit --config TOML file, and PARTSMITH_* environment overrides in ascending precedence.",
+      "statement": "load_config merges built-in defaults, repo configs/default.toml, user config, an explicit --config TOML file, and PARTSMITH_* environment overrides (including PARTSMITH_DECISION_* and PARTSMITH_LLM_TIMEOUT_S) in ascending precedence, with direct PARTSMITH_*_API_KEY vars overriding *_api_key_env.",
       "evidence": [
         {
-          "resource": "repo://configs/default.toml#L1-L35",
-          "version": "repo-lines-v1:sha256:ddaf25ff7eaaa744e3bfa78e0e9233fd3f1c9d09ea355d540f7710fa8456377c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZGU5ZWNhNzlhYTBkNWQ5ZGI0OTIyYWNjNWU1NWRkNDM0MWI3NjkxNjk4YWY3Y2ZjOGQxYWNhYjlhZDIxMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMzRjMzQ3MTIzOWVlYzllYzc2MDBlZGRjZjVhZWRjMmNmODE4YzYzYzNkNmY2OGU5NGI2YWEwZWQ3NGRiM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://configs/default.toml#L1-L63",
+          "version": "repo-lines-v1:sha256:472e5002dce5abf3fd570a0a99d0b6676fff2e9dd47cf2b508e3ec353fbcc16a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZGU5ZWNhNzlhYTBkNWQ5ZGI0OTIyYWNjNWU1NWRkNDM0MWI3NjkxNjk4YWY3Y2ZjOGQxYWNhYjlhZDIxMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMzRjMzQ3MTIzOWVlYzllYzc2MDBlZGRjZjVhZWRjMmNmODE4YzYzYzNkNmY2OGU5NGI2YWEwZWQ3NGRiM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/partsmith/config.py#L140-L221",
-          "version": "repo-lines-v1:sha256:88cc63fffdd26ff7176b6c8d2948ae064ca79f96920e15c874efc19a7cb3e6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZDM5NjNhMzA4ZjNlYTA1MTc1MWY0NTU3MzM2MjdhZWFlZmQzNTcxNTM4OGNhYzMzNTI1NjlkNmU5ZWFmNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMjVjMjBjOGJhNTU3ZjIxNjAwNzM4ZTQyNjE2MjVmMDc5M2I0NGM0NWU3YjA0MDVjZjljYmRhMzhkMzFjMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/partsmith/config.py#L220-L366",
+          "version": "repo-lines-v1:sha256:ce842ff3660e2d85fdc02285ce11e152251a7ea59fdc71394d30c3177c18867e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNjFhMTQxMWVmYzE5NDY1Nzc4OTQzMGMyODEyNTQ5ZTVkNGY5NzlkMzczYjZkZjUxZTVhMzJmZmFjZTUxYWY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjcyOTdhZTM1ZjgyNmNkNTNjMzg4MDkwZDMyZDMyYzU2MDI5ZTBhNjIxMWYzODUyY2M0YWEyMTAyNmUyYjEzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -35,10 +35,24 @@
           "version": "repo-lines-v1:sha256:91a8544ee075a602876eba68d555a5085541ffad5bec284d7de4947964dc0fd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZDBiYjU4NjZlZTEyODhiODNmMjVmOTY0MGJiNzJkYTc2NWJkMjBhNGM1OWIzZjkxZjBiOWI1ODE2YTE0MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZjZjMGQzMjYzMTQxOGE2MmU2OWMzMWY1ODQzYTQ3OWI4MjRiYjc2ZjY1YWNmOWViNTg0MjQzYmQ1MDM1MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_540423df24c94ae0b6a183760509f814",
+      "statement": "EndpointsConfig resolves API keys lazily from *_api_key_env, env:VAR, or OPENROUTER_API_KEY (for OpenRouter decision_base_url), isolates cross-host per-role LLM keys, and supports ComfyUI bearer, x-api-key, basic, and comfy_org_api_key credentials while reporting decision, vision_models, and auth_configured without leaking secrets in partsmith models.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/cli.py#L450-L730",
+          "version": "repo-lines-v1:sha256:bd733373f7010e8261e10ef17161675d426dcb5e2371c1d1ac66721dbfb78331:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NTAzMmU5NjRkMDkzMjM1MWU1ZDE4NTI2OTI4MWIxNzFhM2EwOWIwOGIyODZlNjYxZWE0NzAzMjNjODJlYjRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMTk3NjczMjFlOWNlOTI4NzNiMzZjZDVkOGQ5Yjk3YWFlMWI1NjFhMWFjZjI2YTFjYmE3ODI3YjdlZTliNmNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMTJkZGU3NDkxODE4YWEzOWQ3Y2QzMjBhYTM1MDkwZGNlNDI1MjM1ZjM0NDljYTE1OGUzMmM4YzJkMjY0NzNkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMjFmZTdhYTdhMWY4OTNiMzg0NDI1NTZiNDc1YmFlMDM0NGIyMTdkNDg4ZGZkNDMwODQwNGIxMGQzOWYyYzg4In0"
+        },
+        {
+          "resource": "repo://src/partsmith/config.py#L31-L185",
+          "version": "repo-lines-v1:sha256:2cbb3ebd213c235f70fe34eff84e89a2608736541262eb5d53393897750377bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NWZhYzJiZjBkNWExYzE0Y2JjNGQ3MGNmOTZiMjhmZWRkZmM0NmNiM2M1ZGU0MGViNzk3NWYwNDA1NTBhMDkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYTVhYmQ4MjljMDg2ZTdiMDc5ZGNjOGRlZTlmY2M2NWFhNjkzYTcxNTczZjRjOGMyMGE5ODRjNjAwYWY4NTI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0YzlmMDAxYzZmODA5ZTZiYzZmM2Y4ZWI5MDkyYjZiNzUwMmQ5NTQ3ZDJjNmNjN2ExODk4N2U5N2NhNGM1ZDY4In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T16:19:35.130Z"
   }
 }

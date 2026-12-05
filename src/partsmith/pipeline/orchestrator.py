@@ -7,6 +7,7 @@ import socket
 import sys
 import time
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -31,19 +32,29 @@ from partsmith.config import PartsmithConfig, PrinterProfile
 from partsmith.linter import LintReport, lint_assembly_meshes
 from partsmith.llm import (
     ComfySelection,
+    DecisionClient,
+    DecisionError,
+    EditStrategy,
     LLMError,
     OpenAICompatClient,
     RouteDecision,
+    TriageDiagnosis,
     VisionVerdict,
     critique_render,
+    critique_render_decision,
     edit_model_script,
     failure_signature,
     fix_model_script,
     generate_model_script,
+    is_vision_unsupported_error,
     plan_edit,
+    plan_edit_decision,
     route_design,
+    route_design_decision,
     select_comfy_params,
+    select_comfy_params_decision,
     triage_failure,
+    triage_failure_decision,
 )
 from partsmith.pipeline.telemetry import RunRecord, append_run_record
 from partsmith.recipes import RecipeRetriever
@@ -143,44 +154,457 @@ def _build_and_lint_once(
     return exec_res, lint_report, preview_path
 
 
+def resolve_decision_client(
+    cfg: PartsmithConfig,
+    *,
+    decision_model: str | None = None,
+    fallback_model: str = "",
+    decision_client: DecisionClient | None = None,
+    warn_fn: Callable[[str], None] = _log,
+) -> tuple[str, DecisionClient | None]:
+    """Resolve the active Decision model & client, warning cleanly if auth is missing."""
+    dec_m = (decision_model if decision_model is not None else cfg.models.decision_model).strip()
+    if not dec_m:
+        return "", None
+    if decision_client is not None:
+        return dec_m, decision_client
+
+    fb_label = fallback_model or "(unset)"
+    try:
+        dec_key = cfg.endpoints.effective_decision_api_key()
+    except ValueError as exc:
+        warn_fn(
+            f"[partsmith] Warning: Decision model '{dec_m}' unavailable ({exc}); "
+            f"falling back to LLM '{fb_label}'."
+        )
+        return dec_m, None
+
+    if cfg.endpoints.decision_requires_auth() and not dec_key:
+        warn_fn(
+            f"[partsmith] Warning: Decision model '{dec_m}' unavailable "
+            f"(no API key configured for {cfg.endpoints.decision_base_url}); "
+            f"falling back to LLM '{fb_label}'."
+        )
+        return dec_m, None
+
+    cli = DecisionClient(
+        base_url=cfg.endpoints.decision_base_url,
+        api_key=dec_key,
+        timeout_s=min(float(cfg.retries.llm_timeout_s), 60.0),
+    )
+    return dec_m, cli
+
+
+def evaluate_gate2_vision(
+    *,
+    spec_text: str,
+    preview_path: Path,
+    part_names: list[str],
+    lint_summary: dict[str, Any] | None = None,
+    pipeline_kind: str = "parametric",
+    no_vision: bool = False,
+    vision_cli: OpenAICompatClient | None = None,
+    vision_model: str = "",
+    decision_cli: DecisionClient | None = None,
+    decision_model: str = "",
+    fallback_cli: OpenAICompatClient | None = None,
+    fallback_model: str = "",
+    warn_fn: Callable[[str], None] = _log,
+) -> tuple[VisionVerdict | None, dict[str, Any], str]:
+    """Run Gate 2 visual check across explicit vision_model -> decision_model -> coder_model.
+
+    Returns ``(verdict_or_none, vision_info_dict, effective_model_used)``.
+    Warns and skips cleanly when the active model does not support vision.
+    """
+    if no_vision:
+        return None, {"status": "skipped", "reason": "Disabled via --no-vision."}, ""
+
+    def _skip_unsupported(model_name: str) -> tuple[None, dict[str, Any], str]:
+        msg = f"Visual checks disabled: model '{model_name}' does not support vision."
+        warn_fn(f"[partsmith] Warning: {msg}")
+        return None, {"status": "skipped", "reason": msg}, ""
+
+    def _evaluated(
+        verdict: VisionVerdict, model_name: str
+    ) -> tuple[VisionVerdict, dict[str, Any], str]:
+        return (
+            verdict,
+            {
+                "status": "evaluated",
+                "model": model_name,
+                "matches_spec": verdict.matches_spec,
+                "action": verdict.action,
+                "summary": verdict.summary,
+                "issues": [issue.model_dump() for issue in verdict.issues],
+            },
+            model_name,
+        )
+
+    # 1. Explicit --vision-llm or configured models.vision_model
+    if vision_model and vision_cli is not None:
+        if vision_cli.supports_vision(vision_model) is False:
+            return _skip_unsupported(vision_model)
+        warn_fn(f"[partsmith] Gate 2 Vision critique ({vision_model})...")
+        try:
+            verdict = critique_render(
+                vision_cli,
+                vision_model,
+                spec_text,
+                preview_path,
+                part_names,
+                lint_summary=lint_summary,
+            )
+            return _evaluated(verdict, vision_model)
+        except LLMError as exc:
+            if is_vision_unsupported_error(exc):
+                return _skip_unsupported(vision_model)
+            raise
+
+    # 2. Dedicated Decision Model (Clef / Jev) when available & vision-capable
+    if decision_model and decision_cli is not None:
+        dec_vision = decision_cli.supports_vision(decision_model)
+        if dec_vision is False:
+            warn_fn(
+                f"[partsmith] Warning: Decision model '{decision_model}' does not support vision; "
+                f"falling back to LLM '{fallback_model or '(unset)'}'."
+            )
+        else:
+            warn_fn(f"[partsmith] Gate 2 Vision critique via Decision model ({decision_model})...")
+            try:
+                verdict = critique_render_decision(
+                    decision_cli,
+                    decision_model,
+                    spec_text,
+                    preview_path,
+                    part_names,
+                    lint_summary=lint_summary,
+                    pipeline_kind=pipeline_kind,
+                )
+                return _evaluated(verdict, decision_model)
+            except DecisionError as exc:
+                warn_fn(
+                    f"[partsmith] Warning: Decision model '{decision_model}' "
+                    f"failed Gate 2 ({exc}); falling back to LLM '{fallback_model or '(unset)'}'."
+                )
+
+    # 3. Fallback generative LLM (coder_model)
+    if not fallback_model or fallback_cli is None:
+        msg = "Visual checks disabled: no decision or vision-capable LLM configured."
+        warn_fn(f"[partsmith] Warning: {msg}")
+        return None, {"status": "skipped", "reason": msg}, ""
+
+    if fallback_cli.supports_vision(fallback_model) is False:
+        return _skip_unsupported(fallback_model)
+
+    warn_fn(f"[partsmith] Gate 2 Vision critique fallback ({fallback_model})...")
+    try:
+        verdict = critique_render(
+            fallback_cli,
+            fallback_model,
+            spec_text,
+            preview_path,
+            part_names,
+            lint_summary=lint_summary,
+        )
+        return _evaluated(verdict, fallback_model)
+    except LLMError as exc:
+        if is_vision_unsupported_error(exc):
+            return _skip_unsupported(fallback_model)
+        raise
+
+
+class _DecisionCoordinator:
+    """Routes decision tasks to DecisionClient first, falling back to LLM on failure."""
+
+    def __init__(
+        self,
+        *,
+        decision_model: str,
+        decision_cli: DecisionClient | None,
+        fallback_model: str,
+        fallback_cli: OpenAICompatClient,
+        coder_model: str,
+        coder_cli: OpenAICompatClient,
+        vision_model: str,
+        vision_cli: OpenAICompatClient | None,
+    ) -> None:
+        self.decision_model = decision_model
+        self.decision_cli = decision_cli
+        self.fallback_model = fallback_model
+        self.fallback_cli = fallback_cli
+        self.coder_model = coder_model
+        self.coder_cli = coder_cli
+        self.vision_model = vision_model
+        self.vision_cli = vision_cli
+        self.decision_used = False
+        self.triage_model_used = fallback_model
+        self.vision_model_used = ""
+
+    def can_decide(self) -> bool:
+        """Return True if a Decision model OR fallback LLM is configured."""
+        return bool((self.decision_cli and self.decision_model) or self.fallback_model)
+
+    def _disable_decision(self, exc: Exception) -> None:
+        _log(
+            f"[partsmith] Warning: Decision model '{self.decision_model}' failed ({exc}); "
+            f"falling back to LLM '{self.fallback_model or '(unset)'}'."
+        )
+        self.decision_cli = None
+        self.decision_used = False
+
+    def route(
+        self,
+        spec: str,
+        available_templates: list[str],
+        available_tags: list[str],
+        has_ref_image: bool,
+    ) -> RouteDecision:
+        """Route design via Decision model or fallback LLM."""
+        if self.decision_cli is not None and self.decision_model:
+            try:
+                res = route_design_decision(
+                    self.decision_cli,
+                    self.decision_model,
+                    spec,
+                    available_templates=available_templates,
+                    available_tags=available_tags,
+                    has_ref_image=has_ref_image,
+                )
+                self.decision_used = True
+                self.triage_model_used = self.decision_model
+                return res
+            except DecisionError as exc:
+                self._disable_decision(exc)
+
+        if not self.fallback_model:
+            raise LLMError(
+                f"Decision model '{self.decision_model}' unavailable and "
+                "no fallback LLM configured."
+            )
+        self.triage_model_used = self.fallback_model
+        return route_design(
+            self.fallback_cli,
+            self.fallback_model,
+            spec,
+            available_templates=available_templates,
+            available_tags=available_tags,
+            has_ref_image=has_ref_image,
+        )
+
+    def select_comfy(
+        self,
+        spec: str,
+        available_templates: list[str],
+        default_template: str | None = None,
+    ) -> ComfySelection:
+        """Select ComfyUI parameters via Decision model or fallback LLM."""
+        if self.decision_cli is not None and self.decision_model:
+            try:
+                res = select_comfy_params_decision(
+                    self.decision_cli,
+                    self.decision_model,
+                    spec,
+                    available_templates=available_templates,
+                    default_template=default_template,
+                )
+                self.decision_used = True
+                self.triage_model_used = self.decision_model
+                return res
+            except DecisionError as exc:
+                self._disable_decision(exc)
+
+        if not self.fallback_model:
+            return ComfySelection(
+                template=default_template
+                or (available_templates[0] if available_templates else "stage2_hunyuan3d_v2_1"),
+                concept_prompt=spec,
+            )
+        self.triage_model_used = self.fallback_model
+        return select_comfy_params(
+            self.fallback_cli,
+            self.fallback_model,
+            spec,
+            available_templates=available_templates,
+            default_template=default_template,
+        )
+
+    def plan_edit(
+        self,
+        instruction: str,
+        current_params: dict[str, Any],
+        part_names: list[str],
+    ) -> EditStrategy:
+        """Plan an edit via Decision model or fallback LLM."""
+        if self.decision_cli is not None and self.decision_model:
+            try:
+                res = plan_edit_decision(
+                    self.decision_cli,
+                    self.decision_model,
+                    instruction,
+                    current_params=current_params,
+                    part_names=part_names,
+                    param_extractor_client=self.coder_cli if self.coder_model else None,
+                    param_extractor_model=self.coder_model,
+                )
+                self.decision_used = True
+                self.triage_model_used = self.decision_model
+                return res
+            except DecisionError as exc:
+                self._disable_decision(exc)
+
+        if not self.fallback_model:
+            raise OrchestratorError(
+                f"Decision model '{self.decision_model}' unavailable and "
+                "no fallback LLM configured."
+            )
+        self.triage_model_used = self.fallback_model
+        return plan_edit(
+            self.fallback_cli,
+            self.fallback_model,
+            instruction,
+            current_params=current_params,
+            part_names=part_names,
+        )
+
+    def triage(
+        self,
+        code: str,
+        error_text: str,
+        lint_report: dict[str, Any] | None = None,
+        previous_signatures: list[str] | None = None,
+        part_names: list[str] | None = None,
+    ) -> TriageDiagnosis:
+        """Triage a build or lint failure via Decision model or fallback LLM."""
+        if self.decision_cli is not None and self.decision_model:
+            try:
+                try:
+                    cur_params = extract_params(code)
+                except Exception:
+                    cur_params = {}
+                res = triage_failure_decision(
+                    self.decision_cli,
+                    self.decision_model,
+                    code,
+                    error_text,
+                    lint_report=lint_report,
+                    previous_signatures=previous_signatures,
+                    current_params=cur_params,
+                    part_names=part_names,
+                    param_extractor_client=self.coder_cli if self.coder_model else None,
+                    param_extractor_model=self.coder_model,
+                )
+                self.decision_used = True
+                self.triage_model_used = self.decision_model
+                return res
+            except DecisionError as exc:
+                self._disable_decision(exc)
+
+        self.triage_model_used = self.fallback_model
+        return triage_failure(
+            self.fallback_cli,
+            self.fallback_model,
+            code,
+            error_text,
+            lint_report=lint_report,
+            previous_signatures=previous_signatures,
+        )
+
+    def critique_vision(
+        self,
+        *,
+        spec_text: str,
+        preview_path: Path,
+        part_names: list[str],
+        lint_summary: dict[str, Any] | None,
+        pipeline_kind: str,
+        no_vision: bool,
+    ) -> tuple[VisionVerdict | None, dict[str, Any]]:
+        """Run Gate 2 Vision check with explicit -> decision -> coder fallback chain."""
+        verdict, v_info, used_model = evaluate_gate2_vision(
+            spec_text=spec_text,
+            preview_path=preview_path,
+            part_names=part_names,
+            lint_summary=lint_summary,
+            pipeline_kind=pipeline_kind,
+            no_vision=no_vision,
+            vision_cli=self.vision_cli,
+            vision_model=self.vision_model,
+            decision_cli=self.decision_cli,
+            decision_model=self.decision_model,
+            fallback_cli=self.coder_cli if self.coder_model else None,
+            fallback_model=self.coder_model,
+        )
+        self.vision_model_used = used_model
+        if used_model and used_model == self.decision_model and self.decision_cli is not None:
+            self.decision_used = True
+        return verdict, v_info
+
+
 def _resolve_role_clients_and_models(
     cfg: PartsmithConfig,
     *,
     llm_model: str | None,
+    decision_model: str | None,
     triage_model: str | None,
     vision_model: str | None,
     no_vision: bool,
     coder_client: OpenAICompatClient | None,
+    decision_client: DecisionClient | None,
     triage_client: OpenAICompatClient | None,
     vision_client: OpenAICompatClient | None,
-) -> tuple[
-    str,
-    str,
-    str,
-    OpenAICompatClient,
-    OpenAICompatClient,
-    OpenAICompatClient | None,
-]:
+) -> tuple[str, _DecisionCoordinator]:
     coder_m = llm_model or cfg.models.coder_model
-    triage_m = triage_model or cfg.models.triage_model or coder_m
+    explicit_triage_m = triage_model or cfg.models.triage_model
+    fallback_m = explicit_triage_m or coder_m
     vision_m = "" if no_vision else (vision_model or cfg.models.vision_model)
 
-    coder_cli = coder_client or OpenAICompatClient(
-        base_url=cfg.endpoints.llm_base_url,
-        api_key=cfg.endpoints.llm_api_key,
-    )
-    triage_cli = triage_client or OpenAICompatClient(
-        base_url=cfg.endpoints.effective_triage_base_url(),
-        api_key=cfg.endpoints.llm_api_key,
-    )
-    if vision_m:
-        vision_cli = vision_client or OpenAICompatClient(
-            base_url=cfg.endpoints.effective_vision_base_url(),
-            api_key=cfg.endpoints.llm_api_key,
+    try:
+        llm_timeout = float(cfg.retries.llm_timeout_s)
+        coder_cli = coder_client or OpenAICompatClient(
+            base_url=cfg.endpoints.llm_base_url,
+            api_key=cfg.endpoints.effective_llm_api_key(),
+            timeout_s=llm_timeout,
         )
-    else:
-        vision_cli = None
-    return coder_m, triage_m, vision_m, coder_cli, triage_cli, vision_cli
+        if (
+            triage_client is None
+            and not explicit_triage_m
+            and not cfg.endpoints.triage_base_url.strip()
+        ):
+            fallback_cli = coder_cli
+        else:
+            fallback_cli = triage_client or OpenAICompatClient(
+                base_url=cfg.endpoints.effective_triage_base_url(),
+                api_key=cfg.endpoints.effective_triage_api_key(),
+                timeout_s=llm_timeout,
+            )
+        if vision_m:
+            vision_cli = vision_client or OpenAICompatClient(
+                base_url=cfg.endpoints.effective_vision_base_url(),
+                api_key=cfg.endpoints.effective_vision_api_key(),
+                timeout_s=llm_timeout,
+            )
+        else:
+            vision_cli = None
+    except ValueError as exc:
+        raise OrchestratorError(f"Endpoint authentication configuration error: {exc}") from exc
+
+    dec_m, dec_cli = resolve_decision_client(
+        cfg,
+        decision_model=decision_model,
+        fallback_model=fallback_m,
+        decision_client=decision_client,
+    )
+    coordinator = _DecisionCoordinator(
+        decision_model=dec_m,
+        decision_cli=dec_cli,
+        fallback_model=fallback_m,
+        fallback_cli=fallback_cli,
+        coder_model=coder_m,
+        coder_cli=coder_cli,
+        vision_model=vision_m,
+        vision_cli=vision_cli,
+    )
+    return coder_m, coordinator
 
 
 def _run_verification_loop(
@@ -193,12 +617,9 @@ def _run_verification_loop(
     pipeline_kind: Literal["parametric", "organic_comfy", "hybrid"],
     cfg: PartsmithConfig,
     printer_profile: PrinterProfile,
+    coordinator: _DecisionCoordinator,
     coder_cli: OpenAICompatClient,
-    triage_cli: OpenAICompatClient,
-    vision_cli: OpenAICompatClient | None,
     coder_model: str,
-    triage_model: str,
-    vision_model: str,
     no_vision: bool,
     no_viewer: bool,
     comfy_cli: ComfyClient | None = None,
@@ -278,18 +699,17 @@ def _run_verification_loop(
             if gate1_fixes_used >= cfg.retries.max_gate1_retries:
                 break
 
-            if not triage_model or not coder_model:
-                _log("[partsmith] Skipping repair: triage/coder model not configured.")
+            if not coordinator.can_decide() or not coder_model:
+                _log("[partsmith] Skipping repair: decision/triage or coder model not configured.")
                 break
 
             sig = failure_signature(err_text, lint_dict)
-            diag = triage_failure(
-                triage_cli,
-                triage_model,
+            diag = coordinator.triage(
                 current_code,
                 err_text,
                 lint_report=lint_dict,
                 previous_signatures=previous_signatures,
+                part_names=[p["name"] for p in exec_res.parts] if exec_res.parts else None,
             )
             previous_signatures.append(sig)
             _log(f"[partsmith] Triage diagnosis: action={diag.action} root={diag.root_cause}")
@@ -340,14 +760,6 @@ def _run_verification_loop(
             }
             break
 
-        if not vision_model or vision_cli is None:
-            gate2_status = "skipped"
-            vision_info = {
-                "status": "skipped",
-                "reason": "vision_model is unset; Gate 2 skipped.",
-            }
-            break
-
         if preview_path is None or not preview_path.is_file():
             gate2_status = "skipped"
             vision_info = {
@@ -356,24 +768,20 @@ def _run_verification_loop(
             }
             break
 
-        gate2_attempts += 1
         part_names = [p["name"] for p in exec_res.parts]
-        _log(f"[partsmith] Gate 2 Vision critique attempt {gate2_attempts}...")
-        verdict: VisionVerdict = critique_render(
-            vision_cli,
-            vision_model,
-            spec_text,
-            preview_path,
-            part_names,
+        verdict, vision_info = coordinator.critique_vision(
+            spec_text=spec_text,
+            preview_path=preview_path,
+            part_names=part_names,
             lint_summary=lint_report.model_dump() if lint_report else None,
+            pipeline_kind=pipeline_kind,
+            no_vision=no_vision,
         )
-        vision_info = {
-            "status": "evaluated",
-            "matches_spec": verdict.matches_spec,
-            "action": verdict.action,
-            "summary": verdict.summary,
-            "issues": [issue.model_dump() for issue in verdict.issues],
-        }
+        if verdict is None:
+            gate2_status = "skipped"
+            break
+
+        gate2_attempts += 1
 
         if verdict.matches_spec or verdict.action == "pass":
             gate2_status = "passed"
@@ -471,13 +879,16 @@ def _run_verification_loop(
             exec_res.viewer_pushed = push_res.viewer_pushed
             exec_res.viewer_reason = push_res.viewer_reason
             exec_res.viewer_url = push_res.viewer_url
+    elif not exec_res.ok:
+        exec_res.viewer_pushed = False
+        exec_res.viewer_reason = "skipped (build failed)"
     elif no_viewer:
         exec_res.viewer_pushed = False
         exec_res.viewer_reason = "skipped (--no-viewer)"
     elif not exec_res.viewer_reason:
         exec_res.viewer_pushed = False
         exec_res.viewer_reason = (
-            f"ocp_vscode viewer not listening on "
+            f"3D viewer not listening on "
             f"{cfg.endpoints.viewer_host}:{cfg.endpoints.viewer_port}"
         )
 
@@ -616,12 +1027,14 @@ def run_new_pipeline(
     printer_profile: PrinterProfile,
     ref_image: Path | None = None,
     llm_model: str | None = None,
+    decision_model: str | None = None,
     triage_model: str | None = None,
     vision_model: str | None = None,
     comfy_template: str | None = None,
     no_vision: bool = False,
     no_viewer: bool = False,
     coder_client: OpenAICompatClient | None = None,
+    decision_client: DecisionClient | None = None,
     triage_client: OpenAICompatClient | None = None,
     vision_client: OpenAICompatClient | None = None,
     comfy_client: ComfyClient | None = None,
@@ -634,17 +1047,17 @@ def run_new_pipeline(
     history_dir = project_dir / "history"
     model_path = project_dir / "model.py"
 
-    coder_m, triage_m, vision_m, coder_cli, triage_cli, vision_cli = (
-        _resolve_role_clients_and_models(
-            cfg,
-            llm_model=llm_model,
-            triage_model=triage_model,
-            vision_model=vision_model,
-            no_vision=no_vision,
-            coder_client=coder_client,
-            triage_client=triage_client,
-            vision_client=vision_client,
-        )
+    coder_m, coordinator = _resolve_role_clients_and_models(
+        cfg,
+        llm_model=llm_model,
+        decision_model=decision_model,
+        triage_model=triage_model,
+        vision_model=vision_model,
+        no_vision=no_vision,
+        coder_client=coder_client,
+        decision_client=decision_client,
+        triage_client=triage_client,
+        vision_client=vision_client,
     )
 
     retriever = RecipeRetriever()
@@ -652,23 +1065,32 @@ def run_new_pipeline(
     avail_3d = [t.name for t in registry.list_templates(stage="image_to_3d")]
     avail_tags = retriever.all_tags()
 
-    if not triage_m and comfy_template is None and ref_image is None:
+    if not coordinator.can_decide() and comfy_template is None and ref_image is None:
         raise OrchestratorError(
-            "No coder/triage LLM configured. Pass --llm / --triage-llm or set models in config."
+            "No coder/decision/triage LLM configured. "
+            "Pass --llm / --decision-llm / --triage-llm or set models in config."
         )
 
-    if triage_m:
+    if coordinator.can_decide():
         try:
-            route: RouteDecision = route_design(
-                triage_cli,
-                triage_m,
+            route: RouteDecision = coordinator.route(
                 spec,
                 available_templates=avail_3d,
                 available_tags=avail_tags,
                 has_ref_image=ref_image is not None,
             )
         except LLMError as exc:
-            raise OrchestratorError(f"System-1 routing failed: {exc}") from exc
+            if comfy_template is not None or ref_image is not None:
+                _log(
+                    f"[partsmith] Warning: routing failed ({exc}); "
+                    "defaulting to organic_comfy due to --comfy / --ref-image."
+                )
+                route = RouteDecision(
+                    pipeline="organic_comfy",
+                    comfy_template=comfy_template,
+                )
+            else:
+                raise OrchestratorError(f"System-1 routing failed: {exc}") from exc
     else:
         route = RouteDecision(
             pipeline="organic_comfy" if (comfy_template or ref_image) else "parametric",
@@ -684,15 +1106,27 @@ def run_new_pipeline(
 
     _log(f"[partsmith] Routed pipeline={route.pipeline} complexity={route.complexity}")
 
-    comfy_cli = comfy_client or ComfyClient(base_url=cfg.endpoints.comfy_url)
+    comfy_cli: ComfyClient | None = comfy_client
     comfy_selection: ComfySelection | None = None
     comfy_res: ComfyStageResult | None = None
 
     if route.pipeline in ("organic_comfy", "hybrid"):
-        if triage_m:
-            comfy_selection = select_comfy_params(
-                triage_cli,
-                triage_m,
+        if comfy_cli is None:
+            try:
+                comfy_key = cfg.endpoints.effective_comfy_api_key()
+                comfy_org_key = cfg.endpoints.effective_comfy_org_api_key()
+            except ValueError as exc:
+                raise OrchestratorError(
+                    f"ComfyUI authentication configuration error: {exc}"
+                ) from exc
+            comfy_cli = ComfyClient(
+                base_url=cfg.endpoints.comfy_url,
+                api_key=comfy_key,
+                auth_type=cfg.endpoints.comfy_auth_type,
+                org_api_key=comfy_org_key,
+            )
+        if coordinator.can_decide():
+            comfy_selection = coordinator.select_comfy(
                 spec,
                 available_templates=avail_3d,
                 default_template=route.comfy_template,
@@ -733,7 +1167,7 @@ def run_new_pipeline(
         recipe_pairs = [(r.name, r.code) for r in recipes]
         _log(f"[partsmith] Generating cadkit script with recipes {[r.name for r in recipes]}...")
         initial_code = generate_model_script(
-            coder_cli,
+            coordinator.coder_cli,
             coder_m,
             spec,
             recipe_pairs,
@@ -770,12 +1204,9 @@ def run_new_pipeline(
         pipeline_kind=route.pipeline,
         cfg=cfg,
         printer_profile=printer_profile,
-        coder_cli=coder_cli,
-        triage_cli=triage_cli,
-        vision_cli=vision_cli,
+        coordinator=coordinator,
+        coder_cli=coordinator.coder_cli,
         coder_model=coder_m,
-        triage_model=triage_m,
-        vision_model=vision_m,
         no_vision=no_vision,
         no_viewer=no_viewer,
         comfy_cli=comfy_cli,
@@ -787,8 +1218,9 @@ def run_new_pipeline(
 
     models_used = {
         "coder": coder_m,
-        "triage": triage_m,
-        "vision": vision_m,
+        "decision": coordinator.decision_model if coordinator.decision_used else "",
+        "triage": coordinator.triage_model_used,
+        "vision": coordinator.vision_model_used,
         "comfy": comfy_res.template_3d if comfy_res else "",
     }
     return _finalize_manifest_and_telemetry(
@@ -819,11 +1251,13 @@ def run_edit_pipeline(
     cfg: PartsmithConfig,
     printer_profile: PrinterProfile,
     llm_model: str | None = None,
+    decision_model: str | None = None,
     triage_model: str | None = None,
     vision_model: str | None = None,
     no_vision: bool = False,
     no_viewer: bool = False,
     coder_client: OpenAICompatClient | None = None,
+    decision_client: DecisionClient | None = None,
     triage_client: OpenAICompatClient | None = None,
     vision_client: OpenAICompatClient | None = None,
 ) -> tuple[dict[str, Any], int]:
@@ -834,21 +1268,22 @@ def run_edit_pipeline(
     if not model_path.is_file():
         raise OrchestratorError(f"model.py not found in {project_dir}")
 
-    coder_m, triage_m, vision_m, coder_cli, triage_cli, vision_cli = (
-        _resolve_role_clients_and_models(
-            cfg,
-            llm_model=llm_model,
-            triage_model=triage_model,
-            vision_model=vision_model,
-            no_vision=no_vision,
-            coder_client=coder_client,
-            triage_client=triage_client,
-            vision_client=vision_client,
-        )
+    coder_m, coordinator = _resolve_role_clients_and_models(
+        cfg,
+        llm_model=llm_model,
+        decision_model=decision_model,
+        triage_model=triage_model,
+        vision_model=vision_model,
+        no_vision=no_vision,
+        coder_client=coder_client,
+        decision_client=decision_client,
+        triage_client=triage_client,
+        vision_client=vision_client,
     )
-    if not triage_m and not coder_m:
+    if not coordinator.can_decide() and not coder_m:
         raise OrchestratorError(
-            "No LLM configured for edit. Pass --llm / --triage-llm or set models in config."
+            "No LLM or Decision model configured for edit. "
+            "Pass --llm / --decision-llm / --triage-llm or set models in config."
         )
 
     current_code = model_path.read_text(encoding="utf-8")
@@ -876,9 +1311,7 @@ def run_edit_pipeline(
     out_dir = project_dir / "out"
     history_dir = project_dir / "history"
 
-    strategy = plan_edit(
-        triage_cli,
-        triage_m or coder_m,
+    strategy = coordinator.plan_edit(
         instruction,
         current_params=current_params,
         part_names=part_names,
@@ -898,11 +1331,16 @@ def run_edit_pipeline(
             raise OrchestratorError(
                 "Edit requires structural code change but no coder_model is configured."
             )
+        edit_prompt = (
+            f"{instruction}\n\nAdditional edit plan note: {strategy.directive}"
+            if strategy.directive and strategy.directive.strip() != instruction.strip()
+            else instruction
+        )
         updated_code = edit_model_script(
-            coder_cli,
+            coordinator.coder_cli,
             coder_m,
             current_code,
-            strategy.directive or instruction,
+            edit_prompt,
             part_names=part_names,
             printer_profile=printer_profile,
         )
@@ -933,20 +1371,18 @@ def run_edit_pipeline(
         pipeline_kind=pipeline_kind,
         cfg=cfg,
         printer_profile=printer_profile,
-        coder_cli=coder_cli,
-        triage_cli=triage_cli,
-        vision_cli=vision_cli,
+        coordinator=coordinator,
+        coder_cli=coordinator.coder_cli,
         coder_model=coder_m,
-        triage_model=triage_m,
-        vision_model=vision_m,
         no_vision=no_vision,
         no_viewer=no_viewer,
     )
 
     models_used = {
         "coder": coder_m,
-        "triage": triage_m,
-        "vision": vision_m,
+        "decision": coordinator.decision_model if coordinator.decision_used else "",
+        "triage": coordinator.triage_model_used,
+        "vision": coordinator.vision_model_used,
         "comfy": str(existing_manifest.get("models", {}).get("comfy", "")),
     }
     return _finalize_manifest_and_telemetry(

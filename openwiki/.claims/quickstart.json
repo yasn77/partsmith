@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8c9595d70d69e8dbbc0c498e462fa24241aade219f59f57ae735d27f6e01df5e",
+  "pageVersion": "sha256:eaeb5f27ee67148ac31fb6848226cc4cf60684d4a0aaab53bf7e651c1f335b00",
   "claims": [
     {
       "id": "claim_83460dd1e5094a4ba8c5bcb3bed8967d",
-      "statement": "mise install and mise run install provision Python 3.12, uv, ruff, and the editable .venv environment for partsmith.",
+      "statement": "mise install and mise run install provision Python 3.12, uv, ruff, and the editable .venv environment for partsmith, and mise run viewer launches standalone ocp_viewer on 0.0.0.0:3939.",
       "evidence": [
         {
           "resource": "repo://mise.toml#L1-L35",
-          "version": "repo-lines-v1:sha256:dcf3006738531c2cd73b340829f70c94119eb58d4bdee0773f08fe88036a2f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWQ4ZTRlNGI0ZDEyZDJjNjA2YzM2Y2UxNjIyYmMxZDkzMmE3MjBkOGNkYmQ1ZmJkOTc2ZWZlZDU3ZTk2ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:2d7d5887b6625ee0ef4398a70c2eb0535915df243cc47ca922b233849ac0f743:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MWVmMTVmYmFiMjJjZTMwZDdlOGQ5OTM3YzBjZjI2YTBlYjE3N2Y1MWFiZTE0NzkxNDQyNWViYzI1NTQ3NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_06cec8662a604b34a8c50212f7ff7142",
-      "statement": "partsmith provides new, edit, build, check (with optional --vision), inspect, models, and templates CLI commands that output .3mf, .step, .stl, preview_4view.png, and manifest.json with JSON on stdout.",
+      "statement": "partsmith provides new, edit, build, check (with optional --vision and --decision-llm), inspect, models (with Decision catalog, vision_models, and auth status reporting), and templates CLI commands that output .3mf, .step, .stl, preview_4view.png, and manifest.json with JSON on stdout and exit code 0 when visual checks are warned and disabled due to missing vision support.",
       "evidence": [
         {
-          "resource": "repo://src/partsmith/cli.py#L77-L560",
-          "version": "repo-lines-v1:sha256:a34b02c2d81d5a867cbda16c3b0e1a4a1d8fac69c670fdac58de0fc8fafa6cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOTU5YmQ0OWU3Y2NkYTZiMGMzZDVjYTU0MzE1OGU2OGMyMjQ4ODM5MzZmYTRjNTYzNWJjZmY4YWRlNzViMWY1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/partsmith/cli.py#L90-L755",
+          "version": "repo-lines-v1:sha256:8d7eda19498571ae99954991eb0c5d2a7204a5d675db54c050ec6b0d1e6f1be6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhODBlYmY4ZDQwMDFkYmY2NTMzZDgzOTIxMjAwZGUxNjlhZWZiM2Q5ZWY3NDU3MTZmZmRmNDI0OGQ2MDQyYjBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzOTE0ZjFiZGQ1OWJiODEwNGMwZTM5N2EyMTE0ODQ0N2ZmZTI2OTE3ODE3NmFlMDViMjI4YjZhYmUyZDFjMTM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZDNhMGI2ZDVkMTQzMDBhNzFmYjJhMmVjOGEzYjRhOGU2OGQ3Y2UxOTkwYTYzOTZlYzRiYzFlNWEzNTM0MmJlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/integration/test_cli_full.py#L104-L480",
-          "version": "repo-lines-v1:sha256:9844a644672e6230058dcd4cbdab6fe4139662ffb558e5212c988b4cee8e0916:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYzRhMGY2OTczMTBiZjhmYmRiMmQ5Mjg1Y2FjMTgxYTg5ZGZhNWYyYzhmMTNlMjdlZGExYTdlZjlmMjdjYmUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MGQ2ZjVmOWNiNDM2NzkxMDVjZWM1YmUzZjYyZTY5NjRhMjUxN2IyMDE2ZjFlZWYwZWIwNzZlNWY2OGZlNDIyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4NjE1MDY3NDllZjg3ZmUyMTBlZDA2M2U5MWRlZTAzOTFjNThmZDlkMTgzZGVlM2ViMjEwN2Q1N2MzMjhlYjkyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/integration/test_cli_full.py#L100-L992",
+          "version": "repo-lines-v1:sha256:f83d91854fb9e00ec69b9d4faad269309adb8b606cae3ea49615eecd91ee6d72:eyJzZWxlY3RlZExpbmVDb3VudCI6ODkzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNTY1ZTBiYzZkNWI2NDdlNTliMmUzMzBmYjdkMjA4Y2UxNmQ0ZmRlYTczMDI5NGY2N2JhYjQ3ZDQ3ODUzY2U0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhYzU0ZWQwOTkzYTYyZTNmNGE0ZTViNjBiMjE1NGVlOGRlNmZlNWUwZTYzMmIzZWYzZjRiMjU5MGI2NmI5OTQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T16:19:35.130Z"
   }
 }

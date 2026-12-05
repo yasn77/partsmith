@@ -75,12 +75,20 @@ def _patch_httpx_clients(
     monkeypatch: pytest.MonkeyPatch,
     llm_handler: Any,
     comfy_handler: Any | None = None,
+    decision_handler: Any | None = None,
 ) -> None:
     orig_client = httpx.Client
 
     def dispatch(request: httpx.Request) -> httpx.Response:
         if request.url.host == "mock-comfy" and comfy_handler is not None:
             return comfy_handler(request)
+        if decision_handler is not None and (
+            request.url.host in ("openrouter.ai", "api.typesafe.ai", "mock-decision")
+            or "/api/alpha/decisions" in request.url.path
+            or request.url.path.endswith("/systemone")
+            or "output_modalities=decisions" in str(request.url)
+        ):
+            return decision_handler(request)
         return llm_handler(request)
 
     def client_factory(*args: Any, **kwargs: Any) -> httpx.Client:
@@ -277,6 +285,18 @@ def test_full_hybrid_comfy_pipeline_and_vram_freeing(
     comfy_calls = {"free": 0, "prompts": 0, "uploads": 0}
 
     def llm_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/models"):
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": "qwen3-8b",
+                            "architecture": {"input_modalities": ["text"]},
+                        }
+                    ]
+                },
+            )
         body = json.loads(request.content.decode("utf-8"))
         user_txt = str(body["messages"][1]["content"])
         schema_name = body.get("response_format", {}).get("json_schema", {}).get("name") or ""
@@ -478,3 +498,495 @@ def test_models_templates_and_check_vision_cli(
     assert res_eval.exit_code == 0
     assert json.loads(res_eval.stdout)["vision"]["status"] == "evaluated"
     assert json.loads(res_eval.stdout)["vision"]["action"] == "pass"
+
+
+def test_models_env_var_auth_and_missing_secret_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    cfg_path = tmp_path / "auth.toml"
+    cfg_path.write_text(
+        "[endpoints]\n"
+        'llm_base_url = "https://mock-llm.example/v1"\n'
+        'llm_api_key_env = "TEST_LLM_SECRET"\n'
+        'comfy_url = "https://mock-comfy"\n'
+        'comfy_api_key_env = "TEST_COMFY_SECRET"\n'
+        'comfy_auth_type = "x-api-key"\n'
+        'comfy_org_api_key_env = "TEST_COMFY_ORG_SECRET"\n',
+        encoding="utf-8",
+    )
+
+    def llm_handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers.get("authorization") == "Bearer super-secret-llm"
+        return httpx.Response(200, json={"data": [{"id": "gpt-4o"}]})
+
+    def comfy_handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers.get("x-api-key") == "super-secret-comfy"
+        assert "authorization" not in request.headers
+        if request.url.path == "/system_stats":
+            return httpx.Response(200, json={"system": {}})
+        if request.url.path.startswith("/object_info/"):
+            cls = request.url.path.split("/")[-1]
+            field = "model_name" if cls == "Trellis2ModelLoader" else "ckpt_name"
+            return httpx.Response(
+                200,
+                json={cls: {"input": {"required": {field: [["cloud.safetensors"]]}}}},
+            )
+        return httpx.Response(404)
+
+    _patch_httpx_clients(monkeypatch, llm_handler, comfy_handler)
+
+    monkeypatch.setenv("TEST_LLM_SECRET", "super-secret-llm")
+    monkeypatch.setenv("TEST_COMFY_SECRET", "super-secret-comfy")
+    monkeypatch.setenv("TEST_COMFY_ORG_SECRET", "super-secret-org")
+
+    res_ok = runner.invoke(app, ["models", "--config", str(cfg_path)])
+    assert res_ok.exit_code == 0, res_ok.output
+    assert "super-secret-llm" not in res_ok.stdout
+    assert "super-secret-comfy" not in res_ok.stdout
+    assert "super-secret-org" not in res_ok.stdout
+    payload = json.loads(res_ok.stdout)
+    assert payload["llm"]["reachable"] is True
+    assert payload["llm"]["auth_configured"] is True
+    assert payload["comfy"]["reachable"] is True
+    assert payload["comfy"]["auth_configured"] is True
+    assert payload["comfy"]["auth_type"] == "x-api-key"
+    assert payload["comfy"]["org_api_key_configured"] is True
+
+    monkeypatch.delenv("TEST_LLM_SECRET", raising=False)
+    monkeypatch.delenv("TEST_COMFY_SECRET", raising=False)
+    monkeypatch.delenv("TEST_COMFY_ORG_SECRET", raising=False)
+    res_missing = runner.invoke(app, ["models", "--config", str(cfg_path)])
+    assert res_missing.exit_code == 0, res_missing.output
+    missing_payload = json.loads(res_missing.stdout)
+    assert missing_payload["llm"]["reachable"] is False
+    assert missing_payload["llm"]["auth_configured"] is False
+    assert "TEST_LLM_SECRET" in missing_payload["llm"]["error"]
+    assert missing_payload["comfy"]["reachable"] is False
+    assert missing_payload["comfy"]["auth_configured"] is False
+    assert "TEST_COMFY_SECRET" in missing_payload["comfy"]["error"]
+
+
+@pytest.mark.parametrize("decision_model_id", ["cloudflare/clef", "typesafe/jev-1.14"])
+def test_decision_model_clef_and_jev_happy_path(
+    decision_model_id: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key-123")
+    cfg_path = tmp_path / "decision.toml"
+    cfg_path.write_text(
+        "[endpoints]\n"
+        'llm_base_url = "http://mock-llm:11434/v1"\n'
+        'decision_base_url = "https://openrouter.ai/api/alpha/decisions"\n'
+        "[models]\n"
+        'coder_model = "Qwen3.8-27B-agentic"\n'
+        f'decision_model = "{decision_model_id}"\n',
+        encoding="utf-8",
+    )
+
+    counts = {"decision": 0, "coder": 0, "extractor": 0}
+
+    def decision_handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers.get("authorization") == "Bearer or-test-key-123"
+        if request.method == "GET":
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": decision_model_id,
+                            "architecture": {"input_modalities": ["text", "image"]},
+                        }
+                    ]
+                },
+            )
+        counts["decision"] += 1
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["model"] == decision_model_id
+        qs = body["questions"]
+
+        if "pipeline" in qs:
+            return httpx.Response(
+                200,
+                json={
+                    "model": decision_model_id,
+                    "answers": {
+                        "pipeline": {"type": "choice", "choice": "parametric"},
+                        "complexity": {"type": "choice", "choice": "low"},
+                        "comfy_template": {"type": "choice", "choice": "none"},
+                        "primary_recipe_tag": {
+                            "type": "choice",
+                            "choice": "enclosure",
+                            "probabilities": {"enclosure": 0.9, "shell": 0.4},
+                        },
+                    },
+                },
+            )
+        if "root_cause" in qs:
+            return httpx.Response(
+                200,
+                json={
+                    "model": decision_model_id,
+                    "answers": {
+                        "action": {"type": "choice", "choice": "patch_param"},
+                        "root_cause": {"type": "choice", "choice": "thin_wall"},
+                        "target_part": {"type": "choice", "choice": "base_plate"},
+                    },
+                },
+            )
+        if "mode" in qs:
+            return httpx.Response(
+                200,
+                json={
+                    "model": decision_model_id,
+                    "answers": {"mode": {"type": "choice", "choice": "param_patch"}},
+                },
+            )
+        # Gate 2 multimodal verification via Decision API
+        assert isinstance(body["state"], list)
+        assert any(
+            isinstance(part, dict)
+            and part.get("type") == "image_url"
+            and str(part["image_url"]["url"]).startswith("data:image/")
+            for part in body["state"]
+        )
+        return httpx.Response(
+            200,
+            json={
+                "model": decision_model_id,
+                "answers": {
+                    "matches_spec": {"type": "noul", "noul": 0.95},
+                    "action": {"type": "choice", "choice": "pass"},
+                    "defect_missing_feature": {"type": "noul", "noul": 0.04},
+                    "defect_wrong_orientation": {"type": "noul", "noul": 0.02},
+                    "defect_misaligned_parts": {"type": "noul", "noul": 0.03},
+                    "defect_wrong_proportions": {"type": "noul", "noul": 0.05},
+                    "defect_poor_mesh_quality": {"type": "noul", "noul": 0.01},
+                    "affected_part": {"type": "choice", "choice": "assembly"},
+                },
+            },
+        )
+
+    def llm_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/models"):
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": "Qwen3.8-27B-agentic",
+                            "architecture": {"input_modalities": ["text"]},
+                        }
+                    ]
+                },
+            )
+        body = json.loads(request.content.decode("utf-8"))
+        schema_name = body.get("response_format", {}).get("json_schema", {}).get("name") or ""
+        if schema_name == "ParamPatch":
+            counts["extractor"] += 1
+            user_txt = str(body["messages"][1]["content"])
+            if "Increase width to 80" in user_txt:
+                return _chat_completion_json(json.dumps({"param_updates": {"width": 80.0}}))
+            return _chat_completion_json(json.dumps({"param_updates": {"thickness": 2.4}}))
+
+        counts["coder"] += 1
+        return _chat_completion_json(f"```python\n{_PARAMETRIC_THIN}\n```")
+
+    _patch_httpx_clients(monkeypatch, llm_handler, decision_handler=decision_handler)
+
+    part_dir = tmp_path / "tray_dec"
+    res_new = runner.invoke(
+        app,
+        ["new", str(part_dir), "--spec", "60x30x18 tray", "--no-viewer", "--config", str(cfg_path)],
+    )
+    assert res_new.exit_code == 0, res_new.output
+    new_json = json.loads(res_new.stdout)
+    assert new_json["status"] == "ok"
+    assert new_json["models"]["decision"] == decision_model_id
+    assert new_json["models"]["vision"] == decision_model_id
+    assert new_json["vision"]["status"] == "evaluated"
+    assert new_json["vision"]["model"] == decision_model_id
+    assert new_json["params"]["thickness"] == 2.4
+    assert counts["decision"] >= 3  # route + triage + vision
+
+    res_edit = runner.invoke(
+        app,
+        [
+            "edit",
+            str(part_dir),
+            "--instruction",
+            "Increase width to 80 mm",
+            "--no-viewer",
+            "--config",
+            str(cfg_path),
+        ],
+    )
+    assert res_edit.exit_code == 0, res_edit.output
+    edit_json = json.loads(res_edit.stdout)
+    assert edit_json["params"]["width"] == 80.0
+    assert edit_json["models"]["decision"] == decision_model_id
+
+
+def test_decision_unavailable_falls_back_to_coder_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    cfg_path = tmp_path / "fallback.toml"
+    cfg_path.write_text(
+        "[endpoints]\n"
+        'llm_base_url = "http://mock-llm:11434/v1"\n'
+        'decision_base_url = "https://openrouter.ai/api/alpha/decisions"\n'
+        "[models]\n"
+        'coder_model = "Qwen4-35B-A3B"\n'
+        'decision_model = "cloudflare/clef"\n',
+        encoding="utf-8",
+    )
+
+    state = {"decision_calls": 0, "route_calls": 0, "vision_calls": 0}
+
+    def decision_handler(_request: httpx.Request) -> httpx.Response:
+        state["decision_calls"] += 1
+        return httpx.Response(503, text="OpenRouter temporarily unavailable")
+
+    def llm_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/models"):
+            return httpx.Response(
+                200,
+                json={"data": [{"id": "Qwen4-35B-A3B", "capabilities": {"vision": True}}]},
+            )
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["model"] == "Qwen4-35B-A3B"
+        schema_name = body.get("response_format", {}).get("json_schema", {}).get("name") or ""
+        if schema_name == "RouteDecision":
+            state["route_calls"] += 1
+            return _chat_completion_json(
+                json.dumps(
+                    {
+                        "pipeline": "parametric",
+                        "comfy_template": None,
+                        "recipe_tags": ["enclosure"],
+                        "complexity": "low",
+                        "rationale": "Fallback coder route",
+                    }
+                )
+            )
+        if schema_name == "VisionVerdict":
+            state["vision_calls"] += 1
+            return _chat_completion_json(
+                json.dumps(
+                    {
+                        "matches_spec": True,
+                        "action": "pass",
+                        "summary": "Vision fallback passed",
+                        "issues": [],
+                    }
+                )
+            )
+        return _chat_completion_json(f"```python\n{_PARAMETRIC_WIDE}\n```")
+
+    _patch_httpx_clients(monkeypatch, llm_handler, decision_handler=decision_handler)
+
+    # Case A: Missing OPENROUTER_API_KEY warns & falls back without calling OpenRouter
+    part_a = tmp_path / "fallback_missing_key"
+    res_a = runner.invoke(
+        app,
+        ["new", str(part_a), "--spec", "60x30x18 tray", "--no-viewer", "--config", str(cfg_path)],
+    )
+    assert res_a.exit_code == 0, res_a.output
+    assert "falling back to LLM 'Qwen4-35B-A3B'" in res_a.stderr
+    assert state["decision_calls"] == 0
+    assert state["route_calls"] == 1
+    assert state["vision_calls"] == 1
+    json_a = json.loads(res_a.stdout)
+    assert json_a["models"]["decision"] == ""
+    assert json_a["models"]["triage"] == "Qwen4-35B-A3B"
+    assert json_a["models"]["vision"] == "Qwen4-35B-A3B"
+
+    # Case B: Key present, endpoint returns 503 -> warns & falls back to coder_model
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-key-503")
+    part_b = tmp_path / "fallback_503"
+    res_b = runner.invoke(
+        app,
+        ["new", str(part_b), "--spec", "60x30x18 tray", "--no-viewer", "--config", str(cfg_path)],
+    )
+    assert res_b.exit_code == 0, res_b.output
+    assert "Decision model 'cloudflare/clef' failed" in res_b.stderr
+    assert state["decision_calls"] >= 1
+    assert state["route_calls"] == 2
+    assert state["vision_calls"] == 2
+
+
+@pytest.mark.parametrize("mode", ["proactive_metadata", "reactive_mmproj"])
+def test_llm_without_vision_warns_and_disables_visual_checks(
+    mode: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    cfg_path = tmp_path / "no_vision_cap.toml"
+    cfg_path.write_text(
+        "[endpoints]\n"
+        'llm_base_url = "http://mock-llm:11434/v1"\n'
+        "[models]\n"
+        'coder_model = "Qwen3.8-27B-agentic"\n',
+        encoding="utf-8",
+    )
+
+    def llm_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/models"):
+            if mode == "proactive_metadata":
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": [
+                            {
+                                "id": "Qwen3.8-27B-agentic",
+                                "architecture": {"input_modalities": ["text"]},
+                            }
+                        ]
+                    },
+                )
+            return httpx.Response(200, json={"data": [{"id": "Qwen3.8-27B-agentic"}]})
+
+        body = json.loads(request.content.decode("utf-8"))
+        user_content = body["messages"][1]["content"]
+        schema_name = body.get("response_format", {}).get("json_schema", {}).get("name") or ""
+
+        if isinstance(user_content, list) or schema_name == "VisionVerdict":
+            return httpx.Response(
+                500,
+                json={
+                    "error": {
+                        "message": (
+                            "image input is not supported - hint: if this is unexpected, "
+                            "you may need to provide the mmproj"
+                        ),
+                        "type": "server_error",
+                    }
+                },
+            )
+        if schema_name == "RouteDecision":
+            return _chat_completion_json(
+                json.dumps(
+                    {
+                        "pipeline": "parametric",
+                        "comfy_template": None,
+                        "recipe_tags": ["enclosure"],
+                        "complexity": "low",
+                        "rationale": "Simple tray",
+                    }
+                )
+            )
+        return _chat_completion_json(f"```python\n{_PARAMETRIC_WIDE}\n```")
+
+    _patch_httpx_clients(monkeypatch, llm_handler)
+
+    part_dir = tmp_path / f"tray_{mode}"
+    res_new = runner.invoke(
+        app,
+        ["new", str(part_dir), "--spec", "60x30x18 tray", "--no-viewer", "--config", str(cfg_path)],
+    )
+    assert res_new.exit_code == 0, res_new.output
+    assert (
+        "Visual checks disabled: model 'Qwen3.8-27B-agentic' does not support vision."
+        in res_new.stderr
+    )
+    new_json = json.loads(res_new.stdout)
+    assert new_json["status"] == "ok"
+    assert new_json["vision"]["status"] == "skipped"
+    assert "does not support vision" in new_json["vision"]["reason"]
+
+    # partsmith check --vision must also warn cleanly and exit 0 instead of crashing
+    res_check = runner.invoke(
+        app,
+        ["check", str(part_dir), "--vision", "--config", str(cfg_path)],
+    )
+    assert res_check.exit_code == 0, res_check.output
+    assert "Visual checks disabled" in res_check.stderr
+    check_json = json.loads(res_check.stdout)
+    assert check_json["status"] == "ok"
+    assert check_json["vision"]["status"] == "skipped"
+    assert "does not support vision" in check_json["vision"]["reason"]
+
+
+def test_models_command_reports_decision_and_vision_capabilities(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("OR_TEST_SECRET", "super-secret-openrouter")
+    cfg_path = tmp_path / "models_dec.toml"
+    cfg_path.write_text(
+        "[endpoints]\n"
+        'llm_base_url = "http://mock-llm:11434/v1"\n'
+        'decision_base_url = "https://openrouter.ai/api/alpha/decisions"\n'
+        'decision_api_key_env = "OR_TEST_SECRET"\n'
+        'comfy_url = "http://mock-comfy:8188"\n'
+        "[models]\n"
+        'coder_model = "Qwen3.8-27B-agentic"\n'
+        'decision_model = "cloudflare/clef"\n',
+        encoding="utf-8",
+    )
+
+    def llm_handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": "Qwen3.8-27B-agentic",
+                        "architecture": {"input_modalities": ["text"]},
+                    },
+                    {
+                        "id": "Qwen4-35B-A3B",
+                        "capabilities": {"vision": True},
+                    },
+                ]
+            },
+        )
+
+    def decision_handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers.get("authorization") == "Bearer super-secret-openrouter"
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": "cloudflare/clef",
+                        "architecture": {"input_modalities": ["text", "image"]},
+                    },
+                    {
+                        "id": "typesafe/jev-1.14",
+                        "architecture": {"input_modalities": ["text", "image"]},
+                    },
+                ]
+            },
+        )
+
+    def comfy_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/system_stats":
+            return httpx.Response(200, json={"system": {}})
+        return httpx.Response(
+            200,
+            json={
+                "CheckpointLoaderSimple": {
+                    "input": {"required": {"ckpt_name": [["a.safetensors"]]}}
+                }
+            },
+        )
+
+    _patch_httpx_clients(monkeypatch, llm_handler, comfy_handler, decision_handler)
+    res = runner.invoke(app, ["models", "--config", str(cfg_path)])
+    assert res.exit_code == 0, res.output
+    assert "super-secret-openrouter" not in res.stdout
+    payload = json.loads(res.stdout)
+    assert payload["llm"]["vision_models"] == ["Qwen4-35B-A3B"]
+    assert payload["decision"]["configured"] is True
+    assert payload["decision"]["configured_model"] == "cloudflare/clef"
+    assert payload["decision"]["reachable"] is True
+    assert payload["decision"]["auth_configured"] is True
+    assert payload["decision"]["vision_supported"] is True
+    assert payload["decision"]["models"] == ["cloudflare/clef", "typesafe/jev-1.14"]
+    assert payload["configured_slots"]["decision_model"] == "cloudflare/clef"

@@ -25,6 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 viewer = [
+    "ocp-viewer",
     "ocp-vscode>=2.5.0",
 ]
 dev = [

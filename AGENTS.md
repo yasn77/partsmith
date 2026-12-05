@@ -49,7 +49,7 @@ Do **not** rely on stale training knowledge for library signatures or tool behav
 3. **Top-Level `PARAMS` Dict:** LLM-generated `model.py` scripts define tunable dimensions in a top-level `PARAMS = {...}` literal dictionary so System-1 can patch dimensions via safe AST updates.
 4. **Sandbox Isolation:** Untrusted `model.py` scripts must execute inside the isolated subprocess worker (`partsmith.cadkit._worker`) with AST import allowlisting (`cadkit`, `math`, `numpy`) and a hard timeout (`30s` default).
 5. **CLI I/O Contract:** Machine-readable JSON goes strictly to `stdout`; progress, diagnostics, and logs go to `stderr`.
-6. **Bounded Stateless Retries:** Keep repair loops stateless (current `model.py` + exact directive only) and bounded (max 3 Gate-1 retries, max 2 Gate-2 visual retries). Gate 2 auto-runs when `vision_model` is configured and gracefully skips with a manifest note if unset or `--no-vision` is passed.
+6. **Bounded Stateless Retries:** Keep repair loops stateless (current `model.py` + exact directive only) and bounded (max 3 Gate-1 retries, max 2 Gate-2 visual retries). Dedicated Decision models (Clef/Jev via OpenRouter Decisions API) handle System-1 routing/triage/Gate 2 first when configured and fall back to the generative `coder_model` if unavailable. Gate 2 checks explicit `vision_model` -> vision-capable `decision_model` -> `coder_model`, and warns + disables visual checks gracefully if the active model lacks vision support or `--no-vision` is passed.
 7. **Deterministic First:** Never ask an LLM to guess geometry facts (`watertight`, `overhang_deg`, `min_wall_mm`, `bed_contact_mm2`, bounding box) that Gate 1 computes deterministically in Python.
 
 <!-- OPENWIKI:START -->

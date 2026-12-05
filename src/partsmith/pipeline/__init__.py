@@ -2,6 +2,8 @@
 
 from partsmith.pipeline.orchestrator import (
     OrchestratorError,
+    evaluate_gate2_vision,
+    resolve_decision_client,
     run_edit_pipeline,
     run_new_pipeline,
 )
@@ -11,7 +13,9 @@ __all__ = [
     "OrchestratorError",
     "RunRecord",
     "append_run_record",
+    "evaluate_gate2_vision",
     "read_run_records",
+    "resolve_decision_client",
     "run_edit_pipeline",
     "run_new_pipeline",
 ]

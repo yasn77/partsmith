@@ -4,7 +4,7 @@ title: "`cadkit` Micro-DSL & Isolated Sandbox"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-04T21:54:23.717Z
+    at: 2026-12-05T02:38:50.074Z
 sources:
   - id: openwiki-source-a4ce582c33bb801513cf89c7
     resource: repo://src/partsmith/cadkit/_worker.py
@@ -20,7 +20,9 @@ sources:
     resource: repo://src/partsmith/cadkit/sandbox.py
   - id: openwiki-source-af74ed152e063b99944a1729
     resource: repo://src/partsmith/cadkit/types.py
-generated: { by: "antigravity", at: "2026-12-04T21:54:23.717Z" }
+  - id: openwiki-source-e5bcafffd754b6fbe73dbb36
+    resource: repo://src/partsmith/cadkit/viewer.py
+generated: { by: "antigravity", at: "2026-12-05T02:38:50.074Z" }
 ---
 
 # `cadkit` Micro-DSL & Isolated Sandbox
@@ -77,7 +79,7 @@ All primitives center in X/Y and rest at `z = 0` by default:
   - `<stem>.3mf` with preserved per-part labels (via `build123d.Mesher(unit=Unit.MM)` for pure B-Rep assemblies or `trimesh.Scene` for hybrid/mesh assemblies)
   - `<stem>.step` when B-Rep shapes are present
   - `<stem>.stl`, per-part STLs in `out/parts/<name>.stl`, and `out/parts_meta.json`
-- `push_to_viewer(assembly, host="127.0.0.1", port=3939)` checks TCP reachability (`0.3s` timeout) and streams named colored shapes to `ocp_vscode` when listening and installed.
+- `push_to_viewer(assembly, host="127.0.0.1", port=3939)` checks TCP reachability (`0.3s` timeout), loads `_load_viewer_api()` preferring standalone `ocp_viewer` with `ocp_vscode` fallback, calls `set_port(port, host=host)` when supported by the viewer signature, and streams named colored B-Rep shapes while returning `ViewerStatus(..., url=f"http://{host}:{port}")`.
 
 ---
 

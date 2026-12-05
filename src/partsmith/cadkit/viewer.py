@@ -1,16 +1,20 @@
-"""Optional live push to local ocp_vscode standalone 3D viewer."""
+"""Optional live push to standalone ocp_viewer or ocp_vscode 3D viewer."""
 
 from __future__ import annotations
 
+import importlib
+import inspect
 import socket
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from partsmith.cadkit.types import CadAssembly
 
 
 @dataclass
 class ViewerStatus:
-    """Result of attempting to push an assembly to ocp_vscode."""
+    """Result of attempting to push an assembly to ocp_viewer / ocp_vscode."""
 
     pushed: bool
     reason: str
@@ -25,26 +29,40 @@ def _is_port_open(host: str, port: int, timeout_s: float = 0.3) -> bool:
         return False
 
 
+def _load_viewer_api() -> tuple[Callable[..., Any], Callable[..., Any]] | None:
+    """Import (set_port, show) from standalone ocp_viewer or ocp_vscode."""
+    for mod_name in ("ocp_viewer", "ocp_vscode"):
+        try:
+            mod = importlib.import_module(mod_name)
+        except ImportError:
+            continue
+        set_port_fn = getattr(mod, "set_port", None)
+        show_fn = getattr(mod, "show", None)
+        if callable(set_port_fn) and callable(show_fn):
+            return set_port_fn, show_fn
+    return None
+
+
 def push_to_viewer(
     assembly: CadAssembly,
     *,
     host: str = "127.0.0.1",
     port: int = 3939,
 ) -> ViewerStatus:
-    """Push a named assembly to ocp_vscode if the standalone viewer is reachable."""
+    """Push a named assembly to ocp_viewer / ocp_vscode if reachable."""
     if not _is_port_open(host, port):
         return ViewerStatus(
             pushed=False,
-            reason=f"ocp_vscode viewer not listening on {host}:{port}",
+            reason=f"3D viewer not listening on {host}:{port}",
         )
 
-    try:
-        from ocp_vscode import set_port, show
-    except ImportError:
+    api = _load_viewer_api()
+    if api is None:
         return ViewerStatus(
             pushed=False,
-            reason="ocp_vscode package is not installed (optional [viewer] extra)",
+            reason="ocp-viewer / ocp-vscode package is not installed (optional [viewer] extra)",
         )
+    set_port, show = api
 
     colors = assembly.part_colors()
     objs = []
@@ -54,7 +72,7 @@ def push_to_viewer(
         if part.kind == "brep":
             objs.append(part.shape)
         else:
-            # ocp_vscode primarily renders OCP shapes; skip pure mesh fallback cleanly
+            # Viewer renders B-Rep/OCP shapes; skip pure mesh fallback cleanly
             continue
         names.append(part.name)
         obj_colors.append(colors[part.name])
@@ -62,14 +80,17 @@ def push_to_viewer(
     if not objs:
         return ViewerStatus(
             pushed=False,
-            reason="No B-Rep shapes to display in ocp_vscode (mesh-only assembly)",
+            reason="No B-Rep shapes to display in 3D viewer (mesh-only assembly)",
         )
 
     try:
-        set_port(port)
+        if "host" in inspect.signature(set_port).parameters:
+            set_port(port, host=host)
+        else:
+            set_port(port)
         show(*objs, names=names, colors=obj_colors, reset_camera=False)
     except Exception as exc:
-        return ViewerStatus(pushed=False, reason=f"ocp_vscode show() failed: {exc}")
+        return ViewerStatus(pushed=False, reason=f"viewer show() failed: {exc}")
 
     return ViewerStatus(
         pushed=True,

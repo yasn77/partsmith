@@ -135,9 +135,10 @@ When a design requires both organic geometry and exact mechanical interfaces (e.
 
 All model roles are decoupled and overridable via config files or CLI flags:
 
-- `--llm` (`coder_model`): Generates and patches `cadkit` Python scripts.
-- `--triage-llm` (`triage_model`): Fast typed System-1 model for upfront routing, error triage, and simple parameter-diff edits.
-- `--vision-llm` (`vision_model`): Typed multimodal critic for Gate 2 (gracefully skipped via `--no-vision` or when unconfigured).
+- `--llm` (`coder_model`): Generates and patches `cadkit` Python scripts (and acts as automatic fallback for decisions and Gate 2 vision if dedicated models are unavailable).
+- `--decision-llm` (`decision_model`): Dedicated System-1 Decisions API model (`cloudflare/clef`, `cloudflare/clef-flash`, `typesafe/jev-1.14`) for calibrated routing, edit-mode classification, failure triage, ComfyUI template selection, and multimodal Gate 2 verification. Automatically falls back to `triage_model` / `coder_model` when unset or unreachable.
+- `--triage-llm` (`triage_model`): Generative LLM override for System-1 routing, error triage, and parameter-diff edits when not using a dedicated Decision model.
+- `--vision-llm` (`vision_model`): Explicit OpenAI multimodal VLM override for Gate 2. When unset, Gate 2 tries a vision-capable `decision_model`, then `coder_model`, and warns + disables visual checks if the active model does not support vision (or when `--no-vision` is passed).
 - `--comfy` (`comfy_template` / checkpoint override): Selects the ComfyUI 3D workflow template.
 
 ### 5.2 Upfront System-1 Router
@@ -188,7 +189,7 @@ Once Gate 1 passes, `partsmith` renders a **2×2 contact sheet (`preview_4view.p
 - **Color-coded named parts** with a **legend rendered directly onto the PNG** (e.g., `Red = base_plate`, `Blue = top_clip`, `Green = m3_boss`).
 - **10 mm orthographic grid** for visual scale/proportion sanity checking.
 
-Gate 2 **auto-runs whenever `vision_model` is configured** and gracefully skips (recording a note in `manifest.json`) if `vision_model` is unset or `--no-vision` is passed.
+Gate 2 **auto-runs** whenever an explicit `vision_model`, a vision-capable `decision_model` (such as `cloudflare/clef` or `typesafe/jev-1.14`), or a fallback `coder_model` is active; if the active model does not declare/support vision (or `--no-vision` is passed), `partsmith` warns on `stderr` and gracefully disables Gate 2 with a note in `manifest.json`.
 
 The Gate 2 Vision Critic evaluates `(original spec + preview_4view.png)` and emits a typed verdict:
 
@@ -225,12 +226,12 @@ Machine-readable JSON is emitted on `stdout`; progress and diagnostics go to `st
 
 | Command | Purpose |
 | :--- | :--- |
-| `partsmith new <dir> --spec "..." [--ref-image <path>] [--llm ...] [--triage-llm ...] [--vision-llm ...] [--comfy ...] [--profile ...] [--no-vision]` | Run full router → generation → Gate 1 → Gate 2 → Gate 3 pipeline into `<dir>` |
-| `partsmith edit <dir> --instruction "..." [--llm ...] [--triage-llm ...] [--vision-llm ...] [--no-vision]` | Patch existing `model.py` (via typed param diff or stateless coder edit), re-lint, re-verify, refresh viewer |
+| `partsmith new <dir> --spec "..." [--ref-image <path>] [--llm ...] [--decision-llm ...] [--triage-llm ...] [--vision-llm ...] [--comfy ...] [--profile ...] [--no-vision]` | Run full router → generation → Gate 1 → Gate 2 → Gate 3 pipeline into `<dir>` |
+| `partsmith edit <dir> --instruction "..." [--llm ...] [--decision-llm ...] [--triage-llm ...] [--vision-llm ...] [--no-vision]` | Patch existing `model.py` (via typed param diff or stateless coder edit), re-lint, re-verify, refresh viewer |
 | `partsmith build <dir> [--no-viewer]` | Execute `model.py` directly, run Gate 1 linter, render 4-view PNG, export artifacts, refresh `ocp_vscode` (ideal after manual edits) |
-| `partsmith check <dir> [--vision]` | Run Gate 1 (and optionally Gate 2) on existing outputs without modifying `model.py` |
+| `partsmith check <dir> [--vision] [--decision-llm ...] [--vision-llm ...]` | Run Gate 1 (and optionally Gate 2) on existing outputs without modifying `model.py` |
 | `partsmith inspect <dir>` | Print named parts, bounding boxes, volumes, and printability report as JSON |
-| `partsmith models` | Query configured OpenAI endpoint(s) and ComfyUI `/object_info` to list available LLMs and 3D checkpoints |
+| `partsmith models [--llm-url ...] [--decision-url ...] [--comfy-url ...]` | Query configured OpenAI endpoint(s), OpenRouter Decisions catalog, and ComfyUI `/object_info` to list available LLMs, vision flags, Decision models, and 3D checkpoints |
 | `partsmith templates` | List available ComfyUI workflow templates and `cadkit` recipes |
 
 ### 6.2 Per-Part Workspace Layout
@@ -305,8 +306,9 @@ Printer profiles are YAML/TOML configurable (`--profile`), defaulting to standar
 │       │   └── report.py
 │       ├── render/                  # Color-coded 2x2 contact sheet + legend + 10mm grid
 │       │   └── contact_sheet.py
-│       ├── llm/                     # OpenAI REST client + typed System-1 schemas + Vision critic
+│       ├── llm/                     # OpenAI REST client + Decisions API client (Clef/Jev) + System-1 + Vision
 │       │   ├── client.py
+│       │   ├── decisions.py
 │       │   ├── schemas.py
 │       │   ├── router.py
 │       │   ├── triage.py

@@ -1,6 +1,6 @@
 ---
 name: partsmith
-description: Design, modify, build, inspect, and validate 3D-printable functional, organic, and hybrid CAD parts via the local partsmith CLI (`cadkit` on `build123d`, ComfyUI 3D, deterministic Gate 1 geometry linting, and Gate 2 Vision critique). Activate whenever a user asks to create, edit, check, or prepare a 3D-printable part, enclosure, bracket, mount, figurine, or hybrid assembly.
+description: Design, modify, build, inspect, and validate 3D-printable functional, organic, and hybrid CAD parts via the local partsmith CLI (cadkit parametric Code-CAD, modular ComfyUI 3D mesh generation, deterministic Gate 1 geometry linting, and Gate 2 Vision critique). Use whenever a user asks to create, edit, check, convert, or prepare a 3D-printable part, enclosure, bracket, mount, adapter, organizer, figurine, or hybrid STL/STEP/3MF assembly.
 ---
 
 # `partsmith` — Local-First 3D Printing Design Skill
@@ -16,7 +16,7 @@ Act as **Lead Engineer**, not CAD coder:
 - **Do not** hand-write raw `build123d`, `CadQuery`, OpenSCAD, or ComfyUI node JSON in the outer harness, and **do not** burn frontier tokens iterating turn-by-turn on geometry code.
 - **Do** translate casual user requests into concrete, millimeter-accurate engineering specifications (overall dimensions, wall thicknesses, mounting hardware, clearances, overhang constraints, and explicit named sub-parts) and run a **single `partsmith` CLI command**.
 - **Preserve exact part `.label` names** when forwarding user feedback to `partsmith edit` (e.g., *"Increase `top_clip` wall thickness by 1.5 mm while keeping `base_plate` width unchanged"*).
-- Let the local `partsmith` engine handle System-1 routing, Recipe RAG / ComfyUI execution, local 8B `cadkit` code generation, Gate 1 math linting (`~10 ms`), bounded stateless error triage (max 3 Gate-1 retries), 2×2 contact sheet rendering, Gate 2 local Vision critique (max 2 retries), `.3mf`/`.step`/`.stl` exports, live `ocp_vscode` push, and JSONL telemetry.
+- Let the local `partsmith` engine handle System-1 routing, Recipe RAG / ComfyUI execution, configured OpenAI-compatible `cadkit` code generation, Gate 1 math linting (`~10 ms`), bounded stateless error triage (max 3 Gate-1 retries), 2×2 contact sheet rendering, Gate 2 local Vision critique (max 2 retries), `.3mf`/`.step`/`.stl` exports, live `ocp_vscode` push, and JSONL telemetry.
 
 ---
 
@@ -26,21 +26,27 @@ All 7 `partsmith` subcommands emit machine-readable JSON on `stdout` and progres
 
 | Command | Usage & Key Flags | Purpose |
 | :--- | :--- | :--- |
-| `new` | `partsmith new <dir> --spec "<spec>" [--ref-image <path>] [--llm <model>] [--triage-llm <model>] [--vision-llm <model>] [--comfy <template>] [--profile <name_or_toml>] [--no-vision] [--no-viewer]` | Run full System-1 router → generation (`cadkit` / ComfyUI / hybrid) → Gate 1 → Gate 2 → Gate 3 pipeline into `<dir>`. |
-| `edit` | `partsmith edit <dir> --instruction "<change>" [--llm <model>] [--triage-llm <model>] [--vision-llm <model>] [--profile <name_or_toml>] [--no-vision] [--no-viewer]` | Patch existing `<dir>/model.py` (via typed AST `PARAMS` diff or stateless coder edit), snapshot to `history/`, re-lint, re-verify, and refresh viewer. |
+| `new` | `partsmith new <dir> --spec "<spec>" [--ref-image <path>] [--llm <model>] [--decision-llm <model>] [--triage-llm <model>] [--vision-llm <model>] [--comfy <template>] [--profile <name_or_toml>] [--no-vision] [--no-viewer] [--config <toml>]` | Run full System-1 router → generation (`cadkit` / ComfyUI / hybrid) → Gate 1 → Gate 2 → Gate 3 pipeline into `<dir>`. |
+| `edit` | `partsmith edit <dir> --instruction "<change>" [--llm <model>] [--decision-llm <model>] [--triage-llm <model>] [--vision-llm <model>] [--profile <name_or_toml>] [--no-vision] [--no-viewer] [--config <toml>]` | Patch existing `<dir>/model.py` (via typed AST `PARAMS` diff or stateless coder edit), snapshot to `history/`, re-lint, re-verify, and refresh viewer. |
 | `build` | `partsmith build <dir> [--profile <name_or_toml>] [--no-viewer] [--config <toml>]` | Execute `<dir>/model.py` directly in the isolated sandbox (`30 s` timeout), run Gate 1 linter, render `out/preview_4view.png`, export artifacts, and push to `ocp_vscode` (use after manual edits). |
-| `check` | `partsmith check <dir> [--profile <name_or_toml>] [--vision] [--config <toml>]` | Run Gate 1 deterministic checks (and Gate 2 Vision critic when `--vision` is passed and `vision_model` is configured) on existing `<dir>/out/` meshes without modifying `model.py`. |
+| `check` | `partsmith check <dir> [--profile <name_or_toml>] [--vision] [--decision-llm <model>] [--vision-llm <model>] [--spec "<spec>"] [--config <toml>]` | Run Gate 1 deterministic checks (and Gate 2 Vision critic via `vision_model`, `decision_model`, or `coder_model` when `--vision` is passed) on existing `<dir>/out/` meshes without modifying `model.py`. |
 | `inspect` | `partsmith inspect <dir>` | Print `<dir>/manifest.json` (named parts, bounding boxes, volumes, exports, viewer status, lint & vision reports) as JSON. |
-| `models` | `partsmith models [--config <toml>]` | Query configured OpenAI-compatible LLM endpoint(s) and ComfyUI `/object_info` to list available LLM models and 3D checkpoints. |
+| `models` | `partsmith models [--config <toml>] [--llm-url <url>] [--decision-url <url>] [--comfy-url <url>]` | Query configured OpenAI LLM endpoint(s), OpenRouter Decisions catalog, and ComfyUI `/object_info` to list available models, vision capabilities, auth status, and 3D checkpoints. |
 | `templates` | `partsmith templates` | List available ComfyUI workflow templates (`templates/comfy/`) and verified `cadkit` parametric recipes. |
+
+### Configuration & Preflight
+
+- Run `partsmith models` before a session to confirm OpenAI-compatible LLM, OpenRouter Decision API, and ComfyUI endpoint reachability, authentication status, vision capabilities, and available models/checkpoints without exposing secrets.
+- Settings merge in order: `configs/default.toml` → `~/.config/partsmith/config.toml` → `--config <toml>` → `PARTSMITH_*` env vars. Keyless local endpoints (`llama-swap`, Ollama) omit auth headers; keyed OpenAI and ComfyUI endpoints read `*_api_key_env` (e.g., `OPENAI_API_KEY`), `"env:VAR_NAME"`, or `PARTSMITH_*_API_KEY[_ENV]` (`comfy_auth_type` supports `bearer`, `x-api-key`, and `basic`).
+- **Decision Models & Fallback Chain:** Configuring `models.decision_model` (e.g., `cloudflare/clef`, `cloudflare/clef-flash`, `typesafe/jev-1.14` via `decision_base_url = "https://openrouter.ai/api/alpha/decisions"` and `OPENROUTER_API_KEY` or `decision_api_key_env`) routes System-1 choices and multimodal Gate 2 checks through OpenRouter's Decisions API. If the decision model is unset, missing its key, or unreachable, `partsmith` warns on `stderr` and falls back to `coder_model`. If the active fallback/vision LLM does not support vision, `partsmith` warns on `stderr` that visual checks are disabled and cleanly skips Gate 2 (`status = "ok"` if Gate 1 passes).
 
 ### Key Flags
 
 - `--spec`: Millimeter-accurate functional/visual specification for `partsmith new`.
 - `--instruction`: Part-scoped modification request (referencing `.label` names) for `partsmith edit`.
 - `--ref-image <path>`: Reference image supplied directly to the ComfyUI Image-to-3D stage.
-- `--llm <model>` / `--triage-llm <model>` / `--vision-llm <model>`: Override configured coder, System-1 router/triage, or Gate 2 Vision models.
-- `--comfy <template>`: Override the ComfyUI 3D workflow template (e.g., `hunyuan3d_v2_1`, `hunyuan3d_multiview`, `trellis2_int8`, `pixal3d_single`).
+- `--llm <model>` / `--decision-llm <model>` / `--triage-llm <model>` / `--vision-llm <model>`: Override configured coder, Decision API (`cloudflare/clef`, `typesafe/jev-1.14`), System-1 triage, or Gate 2 Vision models.
+- `--comfy <template>`: Override the ComfyUI Stage-2 3D workflow template (e.g., `stage2_hunyuan3d_v2_1`, `stage2_trellis2_int8`; run `partsmith templates` to inspect all stages).
 - `--profile <name_or_toml>`: Printer profile name (default `fdm_04mm`) or custom TOML path.
 - `--no-vision`: Skip Gate 2 Vision critique even when `vision_model` is configured.
 - `--no-viewer`: Skip pushing the assembly to the `ocp_vscode` viewer.
@@ -52,7 +58,7 @@ All 7 `partsmith` subcommands emit machine-readable JSON on `stdout` and progres
 
 ### Exit Codes
 
-- **`0` — Passed:** Gate 1 passed, and Gate 2 passed or skipped (`vision_model` unset or `--no-vision`).
+- **`0` — Passed:** Gate 1 passed, and Gate 2 passed or skipped (`--no-vision`, no model configured, or active model lacks vision support with a warning).
 - **`2` — Gate 1 or Gate 2 Failure:** Printability checks failed, visual verification failed, or retry caps were reached / escalated. **All generated artifacts (`model.py`, `manifest.json`, `out/preview_4view.png`, and meshes) are still written** so you can inspect diagnostics and run a targeted `partsmith edit`.
 - **`1` — Fatal Error:** Missing `model.py`/`manifest.json`, invalid config/profile, AST safety violation, sandbox crash/timeout, or unreachable service.
 
@@ -119,5 +125,5 @@ Before delivering your final answer to the user:
 
 1. **Inspect `manifest.json`** (or the `stdout` JSON) to verify `status`, `lint.passed`, `lint.issues`, `vision`, and part bounding boxes.
 2. **Optionally open `<dir>/out/preview_4view.png`** (2×2 Front, Side, Top, Isometric contact sheet with a `10 mm` orthographic grid and color-coded `.label` legend) to visually double-check geometry, orientation, and hole placement.
-3. **Direct the user to `ocp_vscode` (`http://127.0.0.1:3939`)** when running (or mention `mise run viewer`) so they can orbit, section, measure face-to-face distances, and click any named part to grab its exact `.label` identifier for follow-up `partsmith edit` tweaks.
+3. **Direct the user to the 3D viewer (`ocp_viewer` / `ocp_vscode`, e.g., `http://127.0.0.1:3939` or Tailscale IP)** when running (launch standalone via `python -m ocp_viewer --host 0.0.0.0 --port 3939` in your tool environment, or `mise run viewer` inside the `partsmith` repo) so they can orbit, section, measure face-to-face distances, and click any named part to grab its exact `.label` identifier for follow-up `partsmith edit` tweaks.
 4. **Summarize concisely:** Workspace path, Gate 1 / Gate 2 pass status, named parts & key dimensions, exported file paths (`.3mf`, `.step`, `.stl`, `preview_4view.png`), and any lint warnings or escalation notes if exit code was `2`.

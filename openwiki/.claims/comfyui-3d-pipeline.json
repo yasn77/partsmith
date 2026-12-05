@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b52ebafc17260d20b5857ecdf3000744afdcd88b07502b7c3bdc45d60ccd3ff8",
+  "pageVersion": "sha256:1331a470f7fdc874cbbc71b9155f9bb3d78724301b5f363c0a96187a77f3b15f",
   "claims": [
     {
       "id": "claim_4621552b6f634558beadb080c120ad7e",
       "statement": "run_modular_3d_pipeline executes optional Stage 1 concept generation, optional Stage 1b multiview, and Stage 2 Image-to-3D via ComfyClient while calling POST /free between stages to clear GPU VRAM.",
       "evidence": [
         {
-          "resource": "repo://src/partsmith/comfy/client.py#L19-L222",
-          "version": "repo-lines-v1:sha256:740564c7ce1e0513ad09d989cbd373b1d33690e4584aded9716276bb1b3cd73e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NGY3YTg0MjliNDEzZjM2NGRmMWUzNjc0M2E2Y2MzNTdiNjBhZDkwMDg5ZDIyMWFhZGM4ZGRkMzAwY2Q0OTU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZWE3YzExMTQ3NjRkNmI5NTc1ZjZmNDJjZWMxZDU5MjRiOTY3Yjc2ZTk1ODY5NTllZjA4YmZmMDFlNjFkMDNiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/partsmith/comfy/client.py#L19-L260",
+          "version": "repo-lines-v1:sha256:0330a95a88375c21f72b29116f816cc8f2f2ff7a650e8118cfaf5a774cfffe8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmYyODM3YzczZWQ0MGY0YmExMGE0NjkzNDIwYjYwNWQzNmY3YmQxYzEwOGZlNTc0ZDFlOGUyYjY5ODg3ZGIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlY2E1NTk3OWFiYWE3ZjJlMThhMDgwMmE3NmEyNzAyYmJhNzdhY2FjZDU3M2M0NzZmOTdmOTlkM2FkNjI5M2NiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/partsmith/comfy/pipeline.py#L89-L212",
@@ -29,10 +29,20 @@
           "version": "repo-lines-v1:sha256:ff447895a4461d3564c14251b95b503878650b1ccf042f1d71add464faff2153:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYTM1YjA4MTQ2MjU1Y2Y4MDlhNzNmZDYyZWE3ZjM4MjRkNmI0MTAxM2EzZjEzODAzNmFhOTU5MDIyMTc3ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OTk1NDFjODkxNjdmMzNjYzJlM2M5YTVlMjg3MTg2YmJiMGZjOThmMmVkYWE5ODRjN2QwNjQ0MmZmYTcwYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_683447b332824acb84d0095b83ae4c1b",
+      "statement": "ComfyClient supports keyless connections, bearer/x-api-key/basic HTTP authentication headers, optional comfy.org Partner node keys via extra_data.api_key_comfy_org, and check_health() auth diagnostics.",
+      "evidence": [
+        {
+          "resource": "repo://src/partsmith/comfy/client.py#L19-L212",
+          "version": "repo-lines-v1:sha256:7c69aa3e7237cf7c01be31bf629e9e12ef7d446dae1bf5a7377777eb35a280ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmYyODM3YzczZWQ0MGY0YmExMGE0NjkzNDIwYjYwNWQzNmY3YmQxYzEwOGZlNTc0ZDFlOGUyYjY5ODg3ZGIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZGZhNDdlMTBiMWY1YWUwNDU1MzliNjVhMjIwOTNjYjA0NjdjYzNjYTUyMjExNzg2ZGNhZDhkMmUxYTlhZmE4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlY2E1NTk3OWFiYWE3ZjJlMThhMDgwMmE3NmEyNzAyYmJhNzdhY2FjZDU3M2M0NzZmOTdmOTlkM2FkNjI5M2NiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MGE3MTNhMjgxMjhiNThkOTIyOTIyYjFlYTE0Mzg3N2RhN2NiZDc1OTUyOTUyMzNmN2VmZTJkZjZmNTM0YzRlIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T22:22:27.837Z"
+    "at": "2026-12-05T00:05:25.517Z"
   }
 }

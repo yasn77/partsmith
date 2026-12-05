@@ -4,7 +4,7 @@ title: "`partsmith` Quickstart"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-04T22:22:27.837Z
+    at: 2026-12-05T16:19:35.130Z
 sources:
   - id: openwiki-source-72b5d686f860ea86c8592080
     resource: repo://mise.toml
@@ -12,7 +12,7 @@ sources:
     resource: repo://src/partsmith/cli.py
   - id: openwiki-source-afaa399e910227a7779bb315
     resource: repo://tests/integration/test_cli_full.py
-generated: { by: "antigravity", at: "2026-12-04T22:22:27.837Z" }
+generated: { by: "antigravity", at: "2026-12-05T16:19:35.130Z" }
 ---
 
 # `partsmith` Quickstart
@@ -26,36 +26,38 @@ Get `partsmith` installed with `mise`, generate or edit 3D-printable parts via `
 ```bash
 mise trust
 mise install
-mise run install        # or `mise run install-all` for optional ocp_vscode viewer
+mise run install        # or `mise run install-all` for optional ocp_viewer / ocp_vscode viewer
 ```
 
 This provisions Python `3.12`, `uv`, `ruff`, and `.venv` with `partsmith` installed in editable mode.
 
 ---
 
-## 2. Discover Available Local Models & Templates
+## 2. Discover Available Models, Auth Status & Templates
 
 ```bash
-partsmith models      # Queries OpenAI LLM /models & ComfyUI /object_info
+partsmith models      # Queries OpenAI LLM /models, ComfyUI /system_stats + /object_info, and auth status
 partsmith templates   # Lists ComfyUI stage templates & 8 cadkit recipes
 ```
 
-Configure defaults via `configs/default.toml`, `~/.config/partsmith/config.toml`, or `PARTSMITH_*` env vars (`PARTSMITH_LLM_BASE_URL`, `PARTSMITH_COMFY_URL`, `PARTSMITH_CODER_MODEL`, `PARTSMITH_VISION_MODEL`, etc.).
+Configure defaults via `configs/default.toml`, `~/.config/partsmith/config.toml`, or `PARTSMITH_*` env vars:
+- **Keyless local servers (`llama-swap`, Ollama, ComfyUI):** Leave API key fields empty (`""`).
+- **Keyed OpenAI or ComfyUI endpoints:** Point `*_api_key_env` (e.g. `llm_api_key_env = "OPENAI_API_KEY"`, `comfy_api_key_env = "COMFY_API_KEY"`, `comfy_auth_type = "bearer"` \| `"x-api-key"` \| `"basic"`) or `"env:VAR"` references, or pass `PARTSMITH_*_API_KEY` at runtime (use `PARTSMITH_LLM_TIMEOUT_S` / `llm_timeout_s = 300` for slow cold model swaps).
+- **Dedicated Decision Models (Clef / Jev on OpenRouter):** Set `models.decision_model = "cloudflare/clef"` (or `"cloudflare/clef-flash"`, `"typesafe/jev-1.14"`) and provide `OPENROUTER_API_KEY` (or `decision_api_key_env`). If the Decision model is unset or unreachable, `partsmith` warns on `stderr` and falls back automatically to `coder_model`. If the active model does not support vision, `partsmith` warns on `stderr` that visual checks are disabled and skips Gate 2 cleanly. See [CLI Commands & Configuration](cli-and-configuration.md) for all options.
 
 ---
 
 ## 3. Generate or Edit a Part Locally (`new` / `edit`)
 
 ```bash
-# Launch optional standalone ocp_vscode viewer at http://127.0.0.1:3939
+# Launch optional standalone ocp_viewer on 0.0.0.0:3939 (set viewer_host for LAN/Tailscale)
 mise run viewer
 
-# Generate a parametric or hybrid part via System-1 + Gate 1 + Gate 2
+# Generate a parametric or hybrid part using Cloudflare Clef for Decisions + Gate 2
 partsmith new parts/hue_mount \
   --spec "Wall mount 70x45x4mm with M3 teardrop screw holes and 2mm perimeter flange" \
   --llm qwen3-8b \
-  --triage-llm qwen3-8b \
-  --vision-llm qwen3-vl-8b
+  --decision-llm cloudflare/clef
 
 # Apply a targeted edit (System-1 patches PARAMS via AST when possible)
 partsmith edit parts/hue_mount --instruction "Increase base thickness to 5mm"
